@@ -33,3 +33,6 @@ jobs:
 
       - name: Add-recording page logic
         run: node scripts/check-recordings.mjs
+
+      - name: Meeting card check-back line
+        run: node scripts/check-meeting-cards.mjs
