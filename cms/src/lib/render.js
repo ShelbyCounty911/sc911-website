@@ -74,7 +74,8 @@ export function renderCard(m, lang) {
   const bottom = [
     canceled ? `<p><strong>${esc(t.canceledBottom)}</strong></p>` : '',
     note(m, lang) ? `<p>${escLines(note(m, lang))}</p>` : '',
-    !canceled && !note(m, lang) ? `<p>${esc(t.defaultBottom)}</p>` : '',
+    // "Check back for materials and attendance instructions" only while one of them is still missing.
+    !canceled && !note(m, lang) && !(materialLinks && m.onlineUrl) ? `<p>${esc(t.defaultBottom)}</p>` : '',
     m.noticePosted ? `<p class="meta">${esc(t.noticePosted(formatDate(m.noticePosted, lang)))}</p>` : '',
   ].join('');
 
