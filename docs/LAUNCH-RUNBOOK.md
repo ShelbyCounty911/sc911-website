@@ -1,6 +1,6 @@
 # Launch runbook: shelbycounty911.org cutover to EmDash
 
-**Status:** draft, rewritten 2026-11-20 for the EmDash site (#29). Nothing in this document has been executed.
+**Status:** updated 2026-11-30. Production setup is done: the code changes merged in #40/#41, and the owner created the Worker, D1, R2 and Access on 2026-11-24. Gates 8, 10 and 11 are open. The cutover itself has not been run.
 
 This runbook moves `https://shelbycounty911.org/` from WordPress to the EmDash site in `cms/`. The owner approved the move
 to EmDash on 2026-11-20 (`docs/design/DECISIONS.md`). The cutover itself still needs the owner's sign-off at the end.
@@ -39,8 +39,10 @@ the admin. Uploaded files are served at `/files/…`, outside the protected path
 
 ## Code changes before launch (one PR, "production mode")
 
+**Done:** merged in #40 and #41 on 2026-11-24. `scripts/check-emdash-indexing.mjs` checks them in CI.
+
 The test site must stay hidden from search engines while production is indexable, so production differences come from a
-build setting (`SITE_ENV=production`), not from editing the approved pages:
+build setting (`CLOUDFLARE_ENV=production`, a Workers Builds variable on `sc911-cms`), not from editing the approved pages:
 
 1. `cms/scripts/build-static.mjs`: in production, remove the `REVIEW SITE · Not the public website` banner, the
    `SC911 Design Review` / `Content Review` title suffixes and `<meta name="robots" content="noindex…">`; add
@@ -53,23 +55,24 @@ build setting (`SITE_ENV=production`), not from editing the approved pages:
 5. Site checks (`scripts/check-site.mjs`) learn the EmDash build: the test build must be `noindex`; the production build must not be.
 6. README: replace the review-only charter with the production process.
 
-**To verify on the test Worker first:** that a Workers Builds deploy leaves a dashboard-added route in place, and that the
-build picks the production environment from `CLOUDFLARE_ENV=production`.
+**Verified:** the build picks the production environment from `CLOUDFLARE_ENV=production` (production builds since #40).
+**Still to verify** after the first deploy following cutover: that a Workers Builds deploy leaves the dashboard-added route in
+place (see "After launch").
 
 ## Gates (all checked before cutover)
 
 | # | Gate | Owner | Status |
 |---|---|---|---|
-| 1 | Old WordPress URLs redirect (pages, posts, events, uploads); 269 rules in `cms/public/_redirects` | Dev | Done on test site |
-| 2 | Bilingual 404 page | Dev | Done on test site |
+| 1 | Old WordPress URLs redirect (pages, posts, events, uploads); 269 rules in `cms/public/_redirects` | Dev | Done (in the production build too) |
+| 2 | Bilingual 404 page | Dev | Done (in the production build too) |
 | 3 | Decisions D1–D4 made | Owner | Decided 2026-11-20 |
-| 4 | Production-mode PR merged; test site still `noindex` | Dev | **Not started** |
-| 5 | Production Worker, D1, R2 and the Access app created; Admin signed in first | Owner (dashboard) | **Not started** |
-| 6 | Content entered on production: upcoming meetings, 9-1-1 center jobs, any trainings/RFPs; checked against the official calendar | Clerk + Owner | **Not started** |
-| 7 | RFPs page: real content, and the RFP card design approved | Owner | **Not started** |
-| 8 | Spanish review of all pages, including the new collection wording | Owner | **Not started** |
-| 9 | Accessibility (WCAG 2.1 AA) and responsive checks, EN and ES, public pages and the admin screens clerks use | Dev + Owner | **Not started** |
-| 10 | Clerks have signed in, been promoted to Editor, and received the one-page how-to | Owner | **Not started** |
+| 4 | Production-mode PR merged; test site still `noindex` | Dev | Done 2026-11-24 (#40, #41) |
+| 5 | Production Worker, D1, R2 and the Access app created; Admin signed in first | Owner (dashboard) | Done 2026-11-24. Build token replaced 2026-11-30 (the old one belonged to a departed user) |
+| 6 | Content entered on production: upcoming meetings, 9-1-1 center jobs, any trainings/RFPs; checked against the official calendar | Clerk + Owner | Done: owner confirmed up to date 2026-11-25. 2026 records imported; Nov 23 recording added |
+| 7 | RFPs page: real content, and the RFP card design approved | Owner | Done 2026-11-25: no open RFPs (the District posts few); card design reviewed with a test RFP, since deleted (2026-11-30) |
+| 8 | Spanish review of all pages, including the new collection wording | Owner | **In progress:** Bruno reviewing |
+| 9 | Accessibility (WCAG 2.1 AA) and responsive checks, EN and ES, public pages and the admin screens clerks use | Dev + Owner | Done 2026-11-25 (#45, `docs/ACCESSIBILITY-CHECK.md`). Open content items: radio spot transcripts, Vimeo captions, Media page note |
+| 10 | Clerks have signed in, been promoted to Editor, and received the one-page how-to | Owner | **Open:** planned 2026-11-30. Staff guide is current (RFP listing period, Add recording page) |
 | 11 | Owner sign-off, with name and date recorded below | Owner | **Not given** |
 
 ## Cutover steps
@@ -79,6 +82,8 @@ Run in a low-traffic window on a weekday morning. The project owner (or a delega
 **T-1 day**
 1. Screenshot the `shelbycounty911.org` A record and the zone's **Workers Routes** (expected: only `api` and `budget-api`).
 2. Confirm `main` is green and the production Worker's latest build succeeded. Note its Version ID: `________`.
+   Check that **sc911-cms → Settings → Builds → API token** belongs to a current account member. On 2026-11-30 a departed
+   user's token made every build fail ("build token that belongs to a user who has left your organization").
 3. On the production `workers.dev` address (signed in), spot-check Home, Meetings and Careers in EN and ES.
 4. Tell staff the window and a contact. Freeze WordPress edits.
 
@@ -86,6 +91,7 @@ Run in a low-traffic window on a weekday morning. The project owner (or a delega
 1. Zone `shelbycounty911.org` → **Workers Routes** → **Add route**: `shelbycounty911.org/*` → Worker `sc911-cms`. Time: `________`
 2. **Caching → Configuration → Purge Everything** on the zone.
 3. Run the smoke test. Any failure → **Rollback**.
+4. Once it passes, tell Mike to switch the Launch Pad `style.css` to `shelbycounty911.org`.
 
 **Smoke test** (from outside the District network if possible)
 
@@ -113,6 +119,12 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://shelbycounty911
 
 Expect a redirect to `sc911.cloudflareaccess.com` (the admin is protected).
 
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://shelbycounty911.org/tools/add-recording/
+```
+
+Expect `401` when not signed in (the staff recording page is open only to signed-in Editors; `docs/ADD-RECORDING.md`).
+
 By hand: open a meeting agenda PDF from the Meetings page in a private window (files must open without signing in); sign in
 to `/_emdash/admin` as an editor; check that `https://www.shelbycounty911.org/` lands on the new home page; check that other
 subdomains (`gis`, `board`, `budget`, `dashboard`, `apps`) still work.
@@ -132,6 +144,8 @@ production database for the next attempt.
 
 - **Day 1:** submit `https://shelbycounty911.org/sitemap.xml` to Google Search Console and Bing Webmaster Tools. Watch
   Cloudflare analytics for 404s and add redirects for real old URLs that show up.
+- **First deploy after cutover:** confirm the `shelbycounty911.org/*` route is still listed under **Workers Routes** and
+  the site still serves EmDash (a Workers Builds deploy must not remove a dashboard-added route).
 - **Week 1:** keep WordPress running, untouched, as the rollback target.
 - **Day 30 or later**, with owner approval: reproduce the `www` and `http` redirects as a Cloudflare Redirect Rule, archive
   a final WordPress export and uploads per the records-retention schedule, then retire WordPress and replace the apex A
