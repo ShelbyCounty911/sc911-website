@@ -46,4 +46,37 @@
 			"* * * * *"
 		],
 	},
+	// Production: the Worker sc911-cms, with its own database and file storage (runbook decision D1).
+	// Workers Builds for sc911-cms sets the build variable CLOUDFLARE_ENV=production, which selects this
+	// environment and builds the indexable site (cms/scripts/site-env.mjs). The test site above is unchanged.
+	// workers_dev stays on for admin setup before cutover; Access must protect it before the first deploy.
+	// No "routes" here: the shelbycounty911.org/* route is added by hand at cutover (docs/LAUNCH-RUNBOOK.md).
+	"env": {
+		"production": {
+			"name": "sc911-cms",
+			"workers_dev": true,
+			"preview_urls": false,
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "sc911-cms",
+					"database_id": "7564a4db-322a-4e48-9f05-53c82ab0e721",
+				},
+			],
+			"r2_buckets": [
+				{
+					"binding": "MEDIA",
+					"bucket_name": "sc911-cms-media",
+				},
+			],
+			"durable_objects": {
+				"bindings": [
+					{
+						"name": "EMDASH_ROOMS",
+						"class_name": "EmDashRoom"
+					}
+				],
+			},
+		},
+	},
 }

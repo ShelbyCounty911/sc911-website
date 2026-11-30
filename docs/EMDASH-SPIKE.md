@@ -1,7 +1,7 @@
 # EmDash spike (November 19, 2026)
 
 Branch `spike/emdash`. The EmDash site is in `cms/` (EmDash 1.5.0, Astro 7, Cloudflare template). It is deployed
-as a separate test Worker, `sc911-cms-spike` (workers.dev only, behind Cloudflare Access). The review Worker is unchanged.
+as a separate test Worker, `sc911-cms-spike` (workers.dev only). Since 2026-11-20 its public pages are open; Cloudflare Access protects only `/_emdash`. The review Worker is unchanged.
 
 This spike evaluates replacing the static site and the Lists + Power Automate publishing design
 (`CONTENT-PUBLISHING-DESIGN.md`, PR #27/#28) with EmDash. **Owner approved the move on 2026-11-20**; `design/DECISIONS.md`
@@ -38,6 +38,36 @@ deployed site separately (through the schema API or Content types), before or af
 
 Verified locally: sample entries in each collection render on the EN and ES pages. Past trainings, closed jobs and RFPs more
 than a year old are hidden. The admin edit forms open with every field editable.
+
+## Meeting records and audits
+
+`/records/` combines a fixed archive with EmDash entries:
+
+- **2006–2025** stay as approved page content (`site/pages/(es-)past-meetings.html`) with PDFs in `/documents/`.
+  Changing them takes a code change.
+- **2026 on** come from EmDash. A meeting moves from Meetings to Records when its end time passes, under its year. Board
+  meetings show "Minutes pending approval" until minutes are uploaded; Executive Committee meetings show no status (their
+  minutes are not posted here). The 2026 records were moved out of the fixed archive on 2026-11-20 with
+  `cms/scripts/import-2026-records.browser.js` (times from the WordPress event calendar; minutes PDFs copied into EmDash
+  media). **Run it once on the production site before launch** (Admin, browser console); it skips entries that exist.
+- **Audits** (`audits` collection: fiscal year + PDF). An audit entry shows in that fiscal year's section, replacing the
+  archive's "Not yet posted" block, or creates the year's section. FY2026 is entered as not yet posted.
+
+## RSS feeds
+
+EmDash 1.5 has no feeds built in, so `cms/src/lib/feeds.js` builds RSS 2.0 from the same published entries as the pages.
+Feeds are in English and list the same items the pages show.
+
+| Feed | Items |
+|---|---|
+| `/meetings/feed.xml` | Meetings from the past 12 months and upcoming, with agenda, minutes and recording links |
+| `/training/feed.xml` | Upcoming trainings and conferences |
+| `/careers/feed.xml` | 9-1-1 center jobs (other agencies) still open |
+| `/rfps/feed.xml` | Open RFPs and those closed in the last 12 months, with documents |
+| `/feed/` | All of the above, newest 50 (the old WordPress feed address; its redirect to the home page was removed) |
+
+Each item's date is the entry's last edit, so readers sort an updated meeting (agenda or minutes added) to the top. Pages link
+their feed in `<head>` so browsers and feed readers find it.
 
 ## Verified locally
 
@@ -101,7 +131,7 @@ files and trash any entry, so the "never delete files" rule below is a habit too
 
 ## Still open
 
-- **Sign-in.** Done: Cloudflare Access with Entra in front of the whole spike Worker, verified 2026-11-19.
+- **Sign-in.** Done: Cloudflare Access with Entra, verified 2026-11-19. Narrowed to `/_emdash` on 2026-11-20 so the public pages are open (as planned for production).
 - **Roles live test.** Done 2026-11-20 for Contributor (see Roles). Workflow: option A (see Roles).
 - **Deleting files** is permanent. Rule: never delete; add a new file instead. Under option A every clerk can delete, so this relies on training.
 - **Accessibility pass on the admin screens** staff will use.

@@ -55,12 +55,18 @@ export function renderCard(m, lang) {
   const tile = tileParts(m.start, lang);
   const canceled = m.status === 'Canceled';
   const moved = m.status === 'Rescheduled' && m.firstStart && chicagoDayKey(m.firstStart) !== chicagoDayKey(m.start);
-  const agenda = m.files.find((f) => f.role === 'agenda');
+  // The agenda arrives with the other meeting materials, so the card has one "Meeting materials" list.
   const materials = m.files.filter((f) => f.role === 'materials');
 
   const online = m.onlineUrl && !canceled
     ? `<p>${esc(t.onlineReady)}</p><a class="button secondary" href="${esc(m.onlineUrl)}">${esc(t.onlineButton)}</a>`
+      + (m.onlineDetails ? `<p class="online-details">${escLines(m.onlineDetails)}</p>` : '')
     : `<p>${esc(t.onlinePending)}</p><span class="awaiting">${esc(t.onlinePendingTag)}</span>`;
+  // A materials folder link (Dropbox) comes first, then any uploaded PDFs.
+  const materialLinks = [
+    m.materialsUrl ? `<li><a href="${esc(m.materialsUrl)}">${esc(t.materialsFolder)}</a></li>` : '',
+    ...materials.map((f) => `<li>${fileLink(f, fileLabel(f.name), lang)}</li>`),
+  ].join('');
 
   const locationName = m.locationName || t.defaultLocationName;
   const locationAddress = m.locationAddress ?? (m.locationName ? '' : t.defaultLocationAddress);
@@ -84,9 +90,8 @@ export function renderCard(m, lang) {
     + `<section><p class="card-label">${esc(t.attendOnline)}</p><h3>${esc(t.onlineTitle)}</h3>${online}</section>`
     + `</div>`
     + `<div class="documents-strip">`
-    + `<div><h3>${esc(t.agenda)}</h3><p>${agenda ? fileLink(agenda, t.agenda, lang) : esc(t.notPosted)}</p></div>`
-    + `<div><h3>${esc(t.materials)}</h3>${materials.length
-      ? `<ul>${materials.map((f) => `<li>${fileLink(f, fileLabel(f.name), lang)}</li>`).join('')}</ul>`
+    + `<div><h3>${esc(t.materials)}</h3>${materialLinks
+      ? `<ul>${materialLinks}</ul>`
       : `<p>${esc(t.notPostedPlural)}</p>`}</div>`
     + `</div>`
     + `<div class="card-bottom">${bottom}</div>`
@@ -112,18 +117,37 @@ export function renderUpcoming(upcoming, lang) {
 export function renderRecord(m, lang) {
   const t = T[lang];
   const minutes = m.files.find((f) => f.role === 'minutes');
-  const agenda = m.files.find((f) => f.role === 'agenda');
-  const status = m.status === 'Canceled' ? t.recordStatus.canceled : minutes ? t.recordStatus.approved : t.recordStatus.pending;
+  const materials = m.status === 'Canceled' ? [] : m.files.filter((f) => f.role === 'materials');
+  // Executive Committee minutes are not posted in this collection, so only Board meetings show "pending".
+  const status = m.status === 'Canceled' ? t.recordStatus.canceled
+    : minutes ? t.recordStatus.approved
+    : m.body === 'Executive Committee' ? ''
+    : t.recordStatus.pending;
   const links = [
     minutes ? `<a href="${esc(minutes.url)}">${esc(t.minutesLink)}</a>` : '',
-    agenda && m.status !== 'Canceled' ? `<a href="${esc(agenda.url)}">${esc(t.agendaLink)}</a>` : '',
+    m.materialsUrl && m.status !== 'Canceled' ? `<a href="${esc(m.materialsUrl)}">${esc(t.materialsFolder)}</a>` : '',
+    ...materials.map((f) => `<a href="${esc(f.url)}">${esc(fileLabel(f.name))} ${esc(t.pdf)}</a>`),
     m.recordingUrl ? `<a class="video-link" href="${esc(m.recordingUrl)}"><span aria-hidden="true">▷ </span>${esc(t.watch)}</a>` : '',
   ].join('');
   return `<article class="meeting-record" id="meeting-${m.itemId}"><div>`
     + `<p class="meeting-type">${esc(bodyLabel(m, lang))}</p>`
     + `<h3>${esc(formatDate(m.start, lang))}</h3>`
-    + `<p class="record-status">${esc(status)}</p>`
+    + (status ? `<p class="record-status">${esc(status)}</p>` : '')
     + `</div>${links ? `<div class="record-links">${links}</div>` : ''}</article>`;
+}
+
+/**
+ * The fiscal-year audit block, matching the static .year-audit markup.
+ * audit: { year, url, size } (url null = not yet posted).
+ */
+export function renderAudit(audit, lang) {
+  const t = T[lang];
+  const kb = audit.size ? (audit.size >= 1048576 ? `${(audit.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(audit.size / 1024))} KB`) : null;
+  const action = audit.url
+    ? `<a href="${esc(audit.url)}">${esc(t.auditLink)}${kb ? ` <span class="file-meta">${esc(t.fileMeta(kb))}</span>` : ''}</a>`
+    : `<p class="audit-pending">${esc(t.auditPending)}</p>`;
+  return `<section class="year-audit"><div><p class="meeting-type">${esc(t.auditType)}</p>`
+    + `<h3>${esc(t.auditTitle(audit.year))}</h3><p>${esc(t.auditPeriod(audit.year))}</p></div>${action}</section>`;
 }
 
 /** Group past meetings by Central-time year, newest year first. */
@@ -152,16 +176,19 @@ export function bumpYearDescription(text, meetings, lang) {
   return parts.join(' · ');
 }
 
-/** A complete year section for a year the static archive doesn't have yet. */
-export function renderYearSection(year, meetings, lang) {
+/** A complete year section for a year the static archive doesn't have (meetings and/or that year's audit). */
+export function renderYearSection(year, meetings, lang, audit = null) {
   const t = T[lang];
   const recordings = meetings.filter((m) => m.recordingUrl).length;
-  const desc = t.yearRecords(meetings.length) + (recordings ? ` · ${t.yearRecordings(recordings)}` : '');
+  const desc = meetings.length
+    ? t.yearRecords(meetings.length) + (recordings ? ` · ${t.yearRecordings(recordings)}` : '')
+    : t.auditTitle(year);
   return `<details class="records-year" id="year-${year}" open><summary>`
     + `<span class="year-number">${year}</span><span class="year-description">${esc(desc)}</span>`
     + `<span class="year-toggle" aria-hidden="true"></span></summary>`
     + `<div class="year-body"><div class="year-heading"><h2>${esc(t.meetingsHeading)}</h2>`
     + `<a href="#year-${year}">${esc(t.yearLink(year))}</a></div>`
     + meetings.map((m) => renderRecord(m, lang)).join('')
+    + (audit ? renderAudit(audit, lang) : '')
     + `</div></details>`;
 }
