@@ -80,7 +80,19 @@ place (see "After launch").
 Run in a low-traffic window on a weekday morning. The project owner (or a delegate) runs every Cloudflare step.
 
 **T-1 day**
-1. Screenshot the `shelbycounty911.org` A record and the zone's **Workers Routes** (expected: only `api` and `budget-api`).
+1. Screenshot the `shelbycounty911.org` A record and the zone's **Workers Routes**. Keep the screenshots out of the
+   repo. As of 2026-11-30 (screenshots taken that day):
+   - A record: `shelbycounty911.org A 134.209.121.124 Proxied` (WordPress), the only record with that IP.
+   - Workers Routes, four, none on the apex, so the cutover route does not conflict:
+
+     | Route | Worker |
+     |---|---|
+     | `budget-api.shelbycounty911.org/*` | `ecd-budget-auth` |
+     | `api.shelbycounty911.org/*` | `psap-validation-auth` |
+     | `psap.shelbycounty911.org/api/*` | `psap-validation-auth` |
+     | `psap-test.shelbycounty911.org/api/*` | `psap-validation-auth-test` |
+
+   Anything already on `shelbycounty911.org/*` or `*shelbycounty911.org/*` → stop and investigate before cutover.
 2. Confirm `main` is green and the production Worker's latest build succeeded. Note its Version ID: `________`.
    Check that **sc911-cms → Settings → Builds → API token** belongs to a current account member. On 2026-11-30 a departed
    user's token made every build fail ("build token that belongs to a user who has left your organization").
@@ -89,6 +101,7 @@ Run in a low-traffic window on a weekday morning. The project owner (or a delega
 
 **T-0**
 1. Zone `shelbycounty911.org` → **Workers Routes** → **Add route**: `shelbycounty911.org/*` → Worker `sc911-cms`. Time: `________`
+   The list should then show five routes: the four above plus this one.
 2. **Caching → Configuration → Purge Everything** on the zone.
 3. Run the smoke test. Any failure → **Rollback**.
 4. Once it passes, tell Mike to switch the Launch Pad `style.css` to `shelbycounty911.org`.
