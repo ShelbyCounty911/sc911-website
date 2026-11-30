@@ -1,6 +1,6 @@
 # Launch runbook: shelbycounty911.org cutover to EmDash
 
-**Status:** updated 2026-11-30. Production setup is done: the code changes merged in #40/#41, and the owner created the Worker, D1, R2 and Access on 2026-11-24. Gates 8, 10 and 11 are open. The cutover itself has not been run.
+**Status:** **live since 2026-11-30, about 4:40 pm CT.** The route `shelbycounty911.org/*` → `sc911-cms` was added that afternoon and the smoke test passed. The owner launched with gates 8 and 10 still open; they are finished after launch (see Gates).
 
 This runbook moves `https://shelbycounty911.org/` from WordPress to the EmDash site in `cms/`. The owner approved the move
 to EmDash on 2026-11-20 (`docs/design/DECISIONS.md`). The cutover itself still needs the owner's sign-off at the end.
@@ -70,10 +70,10 @@ place (see "After launch").
 | 5 | Production Worker, D1, R2 and the Access app created; Admin signed in first | Owner (dashboard) | Done 2026-11-24. Build token replaced 2026-11-30 (the old one belonged to a departed user) |
 | 6 | Content entered on production: upcoming meetings, 9-1-1 center jobs, any trainings/RFPs; checked against the official calendar | Clerk + Owner | Done: owner confirmed up to date 2026-11-25. 2026 records imported; Nov 23 recording added |
 | 7 | RFPs page: real content, and the RFP card design approved | Owner | Done 2026-11-25: no open RFPs (the District posts few); card design reviewed with a test RFP, since deleted (2026-11-30) |
-| 8 | Spanish review of all pages, including the new collection wording | Owner | **In progress:** Bruno reviewing |
+| 8 | Spanish review of all pages, including the new collection wording | Owner | **Open after launch:** Bruno reviewing; fixes go in as normal edits |
 | 9 | Accessibility (WCAG 2.1 AA) and responsive checks, EN and ES, public pages and the admin screens clerks use | Dev + Owner | Done 2026-11-25 (#45, `docs/ACCESSIBILITY-CHECK.md`). Open content items: radio spot transcripts, Vimeo captions, Media page note |
-| 10 | Clerks have signed in, been promoted to Editor, and received the one-page how-to | Owner | **Open:** planned 2026-11-30. Staff guide is current (RFP listing period, Add recording page) |
-| 11 | Owner sign-off, with name and date recorded below | Owner | **Not given** |
+| 10 | Clerks have signed in, been promoted to Editor, and received the one-page how-to | Owner | **Open after launch:** until then only the owner can publish. Staff guide is current (RFP listing period, Add recording page) |
+| 11 | Owner sign-off, with name and date recorded below | Owner | Given 2026-11-30 (below) |
 
 ## Cutover steps
 
@@ -93,14 +93,14 @@ Run in a low-traffic window on a weekday morning. The project owner (or a delega
      | `psap-test.shelbycounty911.org/api/*` | `psap-validation-auth-test` |
 
    Anything already on `shelbycounty911.org/*` or `*shelbycounty911.org/*` → stop and investigate before cutover.
-2. Confirm `main` is green and the production Worker's latest build succeeded. Note its Version ID: `________`.
+2. Confirm `main` is green and the production Worker's latest build succeeded. Note its Version ID: `________` (2026-11-30: `dbbde9e6`).
    Check that **sc911-cms → Settings → Builds → API token** belongs to a current account member. On 2026-11-30 a departed
    user's token made every build fail ("build token that belongs to a user who has left your organization").
 3. On the production `workers.dev` address (signed in), spot-check Home, Meetings and Careers in EN and ES.
 4. Tell staff the window and a contact. Freeze WordPress edits.
 
 **T-0**
-1. Zone `shelbycounty911.org` → **Workers Routes** → **Add route**: `shelbycounty911.org/*` → Worker `sc911-cms`. Time: `________`
+1. Zone `shelbycounty911.org` → **Workers Routes** → **Add route**: `shelbycounty911.org/*` → Worker `sc911-cms`. Time: `________` (2026-11-30: about 4:40 pm CT. The first save did not take, because the grey example text in the Route box looks like a filled-in value; type the route, then check the list shows five)
    The list should then show five routes: the four above plus this one.
 2. **Caching → Configuration → Purge Everything** on the zone.
 3. Run the smoke test. Any failure → **Rollback**.
@@ -168,6 +168,11 @@ production database for the next attempt.
 
 | Role | Name | Date |
 |---|---|---|
-| Project owner (approves cutover) | | |
-| Cutover performed by | | |
-| Smoke test verified by | | |
+| Project owner (approves cutover) | Carlton Ray | 2026-11-30 |
+| Cutover performed by | Carlton Ray | 2026-11-30 |
+| Smoke test verified by | Claude Code (run for Carlton Ray): all checks passed | 2026-11-30 |
+
+**Launch notes (2026-11-30).** All pages 200 in EN and ES, `/does-not-exist/` 404, old WordPress URLs 301 to the new pages and
+`/documents/` files, `/files/` PDFs open without signing in, no `noindex`, `robots.txt` and `sitemap.xml` served, admin
+redirects to Access, `/tools/add-recording/` 401, `www` and `http` 301 to the apex. `gis`, `board`, `budget`, `dashboard`
+fine. `apps.shelbycounty911.org` returned 526 (an origin certificate problem on that host; the apex route does not touch it).
