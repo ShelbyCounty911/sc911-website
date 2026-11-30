@@ -22,9 +22,9 @@ All 27 public pages were covered: 13 English, 13 Spanish, plus the 404 page.
 
 ## Open items (content, not code)
 
-1. **Radio spots need transcripts** (WCAG 1.2.1, Level A). The three radio spots on Media have no text version. They need a transcript under each player, in English and Spanish. The District's ad scripts would work.
-2. **Vimeo videos need captions checked** (WCAG 1.2.2, Level A). Media links out to Vimeo videos. Each one must have captions turned on in Vimeo.
-3. **"Prototype review" note on Media:** remove it once items 1 and 2 are done.
+1. ~~Radio spots need transcripts~~ **Done 2026-11-30:** each radio spot has a written transcript on Media (EN and ES pages), and plays from Cloudflare Stream with English captions (the audio over the District seal). Transcripts started from Stream's auto-captions and were corrected by hand; proofread against the audio when convenient.
+2. ~~Vimeo videos need captions checked~~ **Done 2026-11-30:** the seven TV spots moved from Vimeo to Cloudflare Stream, with English captions (Stream auto-generated; check names and numbers when convenient). Media links to the Stream pages.
+3. ~~"Prototype review" note on Media~~ **Removed 2026-11-30.**
 4. **Third-party widgets:** the BambooHR jobs widget on Careers has light-gray "Powered by" text (4.42:1 in light mode, 3.76:1 in dark; 4.5:1 needed). It shows in English on the Spanish page. Both come from BambooHR, not our code.
 5. **Optional, WCAG 2.2:** the year links on Meeting records ("Link to 2026") are 21 px tall. WCAG 2.1 AA doesn't require 24 px, but 2.2 does.
 
