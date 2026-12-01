@@ -12,7 +12,7 @@ to EmDash on 2026-11-20 (`docs/design/DECISIONS.md`). The cutover itself still n
 - **Rollback = delete the route.** WordPress serves again within seconds. No DNS edits, no TTL wait.
 - `www.shelbycounty911.org` and `http://` already 301 to `https://shelbycounty911.org/` (WordPress does this) and keep working
   while WordPress stays up.
-- The zone's other records (email, Microsoft 365, ArcGIS, apps, tunnels) are untouched.
+- The zone's other records (email, Microsoft 365, ArcGIS, tunnels) are untouched.
 
 ## Decisions for the owner
 
@@ -140,7 +140,7 @@ Expect `401` when not signed in (the staff recording page is open only to signed
 
 By hand: open a meeting agenda PDF from the Meetings page in a private window (files must open without signing in); sign in
 to `/_emdash/admin` as an editor; check that `https://www.shelbycounty911.org/` lands on the new home page; check that other
-subdomains (`gis`, `board`, `budget`, `dashboard`, `apps`) still work.
+subdomains (`gis`, `board`, `budget`, `dashboard`, `staging`) still work.
 
 ## Rollback
 
@@ -175,4 +175,7 @@ production database for the next attempt.
 **Launch notes (2026-11-30).** All pages 200 in EN and ES, `/does-not-exist/` 404, old WordPress URLs 301 to the new pages and
 `/documents/` files, `/files/` PDFs open without signing in, no `noindex`, `robots.txt` and `sitemap.xml` served, admin
 redirects to Access, `/tools/add-recording/` 401, `www` and `http` 301 to the apex. `gis`, `board`, `budget`, `dashboard`
-fine. `apps.shelbycounty911.org` returned 526 (an origin certificate problem on that host; the apex route does not touch it).
+fine. `apps.shelbycounty911.org` returned 526 (a proxied CNAME to Microsoft, which has no certificate for that name; the apex route does not touch it). The record was deleted on 2026-12-01.
+
+**2026-12-01:** the test Worker `sc911-cms-spike` got the custom domain `staging.shelbycounty911.org`, added to its Access app
+(`staging.shelbycounty911.org/_emdash`), which now allows the District staff group so staff can practice there. Still `noindex`.

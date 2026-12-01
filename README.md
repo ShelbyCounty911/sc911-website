@@ -12,7 +12,7 @@ approved page content in this repository.
 
 | Site | Address | What it is |
 |---|---|---|
-| Test site (EmDash) | https://sc911-cms-spike.shelby-county-911-district.workers.dev/ | The new site, built from `main`. Public pages are open; the admin (`/_emdash/admin`) needs Microsoft sign-in through Cloudflare Access. Not indexed by search engines. |
+| Staging (test) site | https://staging.shelbycounty911.org/ (also https://sc911-cms-spike.shelby-county-911-district.workers.dev/) | Worker `sc911-cms-spike`, built from `main`, with its own content. Public pages are open; the admin (`/_emdash/admin`) needs Microsoft sign-in through Cloudflare Access (District staff group, the same as production). Not indexed by search engines. Staff can practice here. |
 | Static review site | https://sc911-website.shelby-county-911-district.workers.dev/index.html | The original approved mockup (`public/`). Retired after launch. |
 | Production | https://shelbycounty911.org/ | Planned: a separate Worker `sc911-cms`, switched on with a Workers route (see the runbook). |
 
