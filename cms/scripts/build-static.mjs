@@ -18,6 +18,10 @@ for (const [file, url] of Object.entries(map.pages)) {
 }
 
 const SECTIONS = ['using-911.html', 'meetings.html', 'training.html', 'resources.html'];
+// Pages being reviewed on staging only (owner request 2026-12-01): the production build leaves them out, along with
+// every link to them, so shelbycounty911.org shows neither the page nor its Resources card. Remove a page from this
+// list to publish it on production.
+const STAGING_ONLY = ['awards.html'];
 const SITE_NAME = 'Shelby County, TN Emergency Communications District';
 const FEED_FOR = {
   'meetings.html': ['/meetings/feed.xml', 'Meetings'],
@@ -44,9 +48,26 @@ const pages = {};
 // Page base name -> { en: url, es: url }, for hreflang links.
 const pairs = {};
 for (const name of fs.readdirSync(path.join(site, 'pages')).filter((n) => n.endsWith('.html') && !n.endsWith('404.html'))) {
+  if (PRODUCTION && STAGING_ONLY.includes(name.replace(/^es-/, ''))) continue;
   (pairs[name.replace(/^es-/, '')] ??= {})[name.startsWith('es-') ? 'es' : 'en'] = urlFor[name];
 }
-for (const name of fs.readdirSync(path.join(site, 'pages')).filter((n) => n.endsWith('.html'))) {
+const hidden = (name) => PRODUCTION && STAGING_ONLY.includes(name.replace(/^es-/, ''));
+/** Remove every <a> that links to a staging-only page (the whole link, including its text). */
+function dropLinks(html) {
+  for (const page of STAGING_ONLY) {
+    for (const href of [page, `es-${page}`]) {
+      const open = `<a href="${href}"`;
+      let at;
+      while ((at = html.indexOf(open)) !== -1) {
+        const end = html.indexOf('</a>', at);
+        if (end === -1) break;
+        html = html.slice(0, at) + html.slice(end + '</a>'.length);
+      }
+    }
+  }
+  return html;
+}
+for (const name of fs.readdirSync(path.join(site, 'pages')).filter((n) => n.endsWith('.html') && !hidden(n))) {
   const es = name.startsWith('es-');
   const prefix = es ? 'es-' : '';
   const base = name.replace(/^es-/, '');
@@ -60,6 +81,7 @@ for (const name of fs.readdirSync(path.join(site, 'pages')).filter((n) => n.ends
   const footer = fs.readFileSync(path.join(site, 'shared', `${es ? 'es' : 'en'}-footer.html`), 'utf8');
   let html = fs.readFileSync(path.join(site, 'pages', name), 'utf8').replace('{{HEADER}}', header).replace('{{FOOTER}}', footer);
   html = html.replace(/<base [^>]*>/i, '');
+  if (PRODUCTION) html = dropLinks(html);
   // The "REVIEW SITE" banner is for the public static review site; the EmDash site is behind sign-in until
   // launch and the banner must not reach production, so it is removed here (owner request 2026-11-20).
   html = html.replace(/<div class="review">[^<]*<\/div>/, '');

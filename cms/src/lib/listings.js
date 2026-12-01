@@ -19,6 +19,9 @@ export function formatShortDate(iso, lang) {
 const L = {
   en: {
     kind: { 'Training class': 'TRAINING CLASS', Conference: 'CONFERENCE' },
+    observance: 'OBSERVANCE',
+    aboutObservance: 'About this observance',
+    infoLink: 'More information ↗',
     canceled: 'CANCELED',
     canceledNote: 'This event has been canceled.',
     schedule: 'Schedule',
@@ -52,6 +55,9 @@ const L = {
   },
   es: {
     kind: { 'Training class': 'CAPACITACIÓN', Conference: 'CONFERENCIA' },
+    observance: 'CONMEMORACIÓN',
+    aboutObservance: 'Acerca de esta conmemoración',
+    infoLink: 'Más información ↗',
     canceled: 'CANCELADA',
     canceledNote: 'Este evento ha sido cancelado.',
     schedule: 'Horario',
@@ -118,10 +124,8 @@ export function upcomingTrainings(entries, now = new Date()) {
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
 }
 
-function trainingCard({ e, start, end }, lang) {
-  const d = e.data;
-  const l = L[lang];
-  const conf = d.kind === 'Conference';
+/** Date line, date tile and schedule text for an event that runs from start to end (UTC ISO strings). */
+function eventDates(start, end, lang) {
   const sameDay = chicagoDayKey(start) === chicagoDayKey(end);
   const s = chicagoParts(start);
   const en = chicagoParts(end);
@@ -141,6 +145,14 @@ function trainingCard({ e, start, end }, lang) {
     tileDay = String(s.day);
     scheduleDate = dateLine;
   }
+  return { sameDay, ts, dateLine, tileDay, scheduleDate };
+}
+
+function trainingCard({ e, start, end }, lang) {
+  const d = e.data;
+  const l = L[lang];
+  const conf = d.kind === 'Conference';
+  const { sameDay, ts, dateLine, tileDay, scheduleDate } = eventDates(start, end, lang);
   // Conferences show dates only (owner decision, Training page design); classes show the time.
   const time = !conf ? (sameDay ? formatTimeRange(start, end, lang) : `${timeOf(start, lang)} – ${timeOf(end, lang)}`) : null;
   const canceled = d.training_status === 'Canceled';
@@ -184,6 +196,65 @@ export function injectTrainings(html, entries, lang) {
   return new HTMLRewriter()
     .on('section.training-empty', { element: (el) => el.replace(`<div class="training-list">${cards}</div>`, { html: true }) })
     .transform(new Response(html));
+}
+
+// ---------- Awards and Recognition: observances and certifications ----------
+
+export const CERTIFICATIONS = ['NENA ENP', 'NENA CMCP', 'APCO RPL', 'APCO CPE'];
+
+/** Sort key for a person's name: last name, ignoring a quoted nickname, rank and suffixes ("Lt.", "II", "Jr."). */
+export function nameSortKey(name) {
+  const words = String(name)
+    .replace(/[“"][^”"]*[”"]/g, ' ')
+    .replace(/^(Lt|Sgt|Capt|Dr|Chief)\.?\s+/i, '')
+    .split(/\s+/)
+    .filter((w) => w && !/^(I{2,3}|IV|Jr\.?|Sr\.?|ll)$/i.test(w.replace(/,$/, '')));
+  const last = words.length ? words[words.length - 1] : '';
+  return `${last} ${words.slice(0, -1).join(' ')}`.toLowerCase();
+}
+
+/** Published certification entries grouped by certification, each list sorted by last name. */
+export function groupCertifications(entries) {
+  const groups = Object.fromEntries(CERTIFICATIONS.map((c) => [c, []]));
+  for (const e of entries) {
+    const name = String(e.data?.person ?? '').trim();
+    if (name && groups[e.data.certification]) groups[e.data.certification].push(name);
+  }
+  for (const c of CERTIFICATIONS) groups[c] = [...new Set(groups[c])].sort((a, b) => nameSortKey(a).localeCompare(nameSortKey(b)));
+  return groups;
+}
+
+export function observanceCard({ e, start, end }, lang) {
+  const d = e.data;
+  const l = L[lang];
+  const { ts, dateLine, tileDay } = eventDates(start, end, lang);
+  const title = pick(d.title, d.title_es, lang);
+  const desc = pick(d.description_en, d.description_es, lang);
+  const info = httpsOnly(d.info_url);
+  const titleLang = lang === 'es' && !d.title_es ? ' lang="en"' : '';
+  let html = `<article class="training-event"><div class="training-event-head"><div><p class="training-kind">${l.observance}</p>`;
+  html += `<h3${titleLang}>${esc(title)}</h3><p class="training-date">${esc(dateLine)}</p></div>`;
+  html += `<div class="training-date-tile" aria-hidden="true"><span>${esc(ts.month)}</span><strong>${esc(tileDay)}</strong><small>${ts.year}</small></div></div>`;
+  if (desc) html += `<section class="training-description"><h4>${l.aboutObservance}</h4><p>${escLines(desc)}</p></section>`;
+  if (info) html += `<div class="training-event-foot"><p><a href="${esc(info)}" rel="noopener">${l.infoLink}</a></p></div>`;
+  return html + `</article>`;
+}
+
+/** Fill the Awards and Recognition page: upcoming observances, and the names under each certification. */
+export function injectAwards(html, certEntries, lang, observanceEntries = [], now = new Date()) {
+  const upcoming = upcomingTrainings(observanceEntries, now);
+  const groups = groupCertifications(certEntries);
+  let rw = new HTMLRewriter();
+  if (upcoming.length) {
+    const cards = upcoming.map((o) => observanceCard(o, lang)).join('');
+    rw = rw.on('section.observance-empty', { element: (el) => el.replace(`<div class="training-list">${cards}</div>`, { html: true }) });
+  }
+  for (const c of CERTIFICATIONS) {
+    if (!groups[c].length) continue;
+    const items = groups[c].map((n) => `<li>${esc(n)}</li>`).join('');
+    rw = rw.on(`ul.cert-names[data-cert="${c}"]`, { element: (el) => el.setInnerContent(items, { html: true }) });
+  }
+  return rw.transform(new Response(html));
 }
 
 // ---------- 9-1-1 center jobs (other agencies) ----------

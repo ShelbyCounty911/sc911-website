@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+/**
+ * Awards and Recognition page (cms/src/lib/listings.js): certification names group under the right
+ * certification, sort by last name (ignoring a quoted nickname, rank and suffix), and skip blanks and
+ * duplicates; past observances drop off. Usage: node scripts/check-awards.mjs   (exit 1 on any failure)
+ */
+import { groupCertifications, nameSortKey, upcomingTrainings, CERTIFICATIONS } from '../cms/src/lib/listings.js';
+
+const failures = [];
+const eq = (label, got, want) => {
+  if (JSON.stringify(got) !== JSON.stringify(want)) failures.push(`${label}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+};
+const cert = (person, certification) => ({ data: { person, certification } });
+
+eq('sort key ignores nickname', nameSortKey('Thomas “Art” Frederick').split(' ')[0], 'frederick');
+eq('sort key ignores rank', nameSortKey('Lt. Amy Neebling').split(' ')[0], 'neebling');
+eq('sort key ignores suffix', nameSortKey('Trent Collier II').split(' ')[0], 'collier');
+eq('sort key keeps hyphenated last name', nameSortKey('Rachel Wakefield-Pierski').split(' ')[0], 'wakefield-pierski');
+
+const groups = groupCertifications([
+  cert('Jesse McCord', 'NENA ENP'),
+  cert('Kelly Chame', 'NENA ENP'),
+  cert('Thomas “Art” Frederick', 'NENA CMCP'),
+  cert('Ashley Case', 'NENA CMCP'),
+  cert('Jesse McCord', 'NENA CMCP'),
+  cert('Jesse McCord', 'NENA CMCP'),
+  cert('  ', 'APCO RPL'),
+  cert('Someone', 'Not a certification'),
+]);
+eq('certification order', Object.keys(groups), CERTIFICATIONS);
+eq('ENP sorted by last name', groups['NENA ENP'], ['Kelly Chame', 'Jesse McCord']);
+eq('CMCP sorted, duplicates removed', groups['NENA CMCP'], ['Ashley Case', 'Thomas “Art” Frederick', 'Jesse McCord']);
+eq('blank names skipped', groups['APCO RPL'], []);
+eq('unknown certification ignored', groups['APCO CPE'], []);
+
+const now = new Date('2027-04-15T12:00:00Z');
+const obs = (title, start, end) => ({ data: { title, start, end } });
+const up = upcomingTrainings([
+  obs('NPSTW', '2027-04-11T00:00:00.000Z', '2027-04-17T23:59:00.000Z'),
+  obs('Past', '2027-03-01T00:00:00.000Z', '2027-03-02T00:00:00.000Z'),
+  obs('9-1-1 Day', '2027-09-09T00:00:00.000Z', '2027-09-09T23:59:00.000Z'),
+], now).map((o) => o.e.data.title);
+eq('observances: current and future kept, past dropped, soonest first', up, ['NPSTW', '9-1-1 Day']);
+
+if (failures.length) {
+  console.error(`Awards check: ${failures.length} failure(s)`);
+  for (const f of failures) console.error(`  FAIL ${f}`);
+  process.exit(1);
+}
+console.log('Awards check: certification names group, sort and de-duplicate; past observances drop off');
