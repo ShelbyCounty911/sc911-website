@@ -17,10 +17,11 @@ for (const [file, url] of Object.entries(map.pages)) {
   urlFor[`es-${file}`] = url === '/' ? `${map.spanishPrefix}/` : `${map.spanishPrefix}${url}`;
 }
 
-const SECTIONS = ['using-911.html', 'meetings.html', 'training.html', 'resources.html'];
+const SECTIONS = ['using-911.html', 'meetings.html', 'training.html', 'awards.html', 'resources.html'];
 // Pages being reviewed on staging only (owner request 2026-12-01): the production build leaves them out, along with
-// every link to them, so shelbycounty911.org shows neither the page nor its Resources card. Remove a page from this
-// list to publish it on production.
+// every link to them (header menu, Resources card) and every <section data-staging-only> (the home page band), so
+// shelbycounty911.org shows none of it. To publish: remove the page from this list and the data-staging-only
+// attributes from site/pages.
 const STAGING_ONLY = ['awards.html'];
 const SITE_NAME = 'Shelby County, TN Emergency Communications District';
 const FEED_FOR = {
@@ -52,16 +53,27 @@ for (const name of fs.readdirSync(path.join(site, 'pages')).filter((n) => n.ends
   (pairs[name.replace(/^es-/, '')] ??= {})[name.startsWith('es-') ? 'es' : 'en'] = urlFor[name];
 }
 const hidden = (name) => PRODUCTION && STAGING_ONLY.includes(name.replace(/^es-/, ''));
-/** Remove every <a> that links to a staging-only page (the whole link, including its text). */
+/**
+ * Production only: remove every <section … data-staging-only> block (e.g. the home page's awards band), then every
+ * <a> that links to a staging-only page, with or without a #fragment (the whole link, including its text).
+ */
 function dropLinks(html) {
+  const marker = ' data-staging-only';
+  let at;
+  while ((at = html.indexOf(marker)) !== -1) {
+    const start = html.lastIndexOf('<section', at);
+    const end = html.indexOf('</section>', at);
+    if (start === -1 || end === -1) throw new Error('data-staging-only must sit on a <section> without nested sections');
+    html = html.slice(0, start) + html.slice(end + '</section>'.length);
+  }
   for (const page of STAGING_ONLY) {
     for (const href of [page, `es-${page}`]) {
-      const open = `<a href="${href}"`;
-      let at;
-      while ((at = html.indexOf(open)) !== -1) {
-        const end = html.indexOf('</a>', at);
-        if (end === -1) break;
-        html = html.slice(0, at) + html.slice(end + '</a>'.length);
+      for (const open of [`<a href="${href}"`, `<a href="${href}#`]) {
+        while ((at = html.indexOf(open)) !== -1) {
+          const end = html.indexOf('</a>', at);
+          if (end === -1) break;
+          html = html.slice(0, at) + html.slice(end + '</a>'.length);
+        }
       }
     }
   }
