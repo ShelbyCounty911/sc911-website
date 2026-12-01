@@ -14,3 +14,4 @@
 
 /* Awards and Recognition page */
 .awards-section{max-width:1040px;margin:0 0 45px}.awards-section>h2{font-size:28px;margin:0 0 18px;padding-top:6px;border-top:3px solid var(--teal)}.awards-intro{max-width:760px;font-size:16px;line-height:1.6;color:var(--muted);margin:0 0 10px}.awards-section .training-empty h3{margin:0 0 6px;font-size:20px}.cert-group{border-bottom:1px solid var(--line);padding:24px 0}.cert-group h3{font-size:21px;margin:0 0 6px}.cert-group>p{margin:0 0 14px;font-size:15px;line-height:1.6;color:var(--muted);max-width:760px}.cert-names{list-style:none;margin:0;padding:0;columns:3 220px;column-gap:30px}.cert-names li{break-inside:avoid;padding:5px 0;font-size:16px;line-height:1.4}.cert-names .cert-none{color:var(--muted);font-style:italic}
+.awards-page h1{overflow-wrap:break-word;hyphens:auto}
