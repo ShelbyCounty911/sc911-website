@@ -445,6 +445,96 @@
           "type": "file"
         }
       ]
+    },
+    {
+      "slug": "observances",
+      "label": "Observances",
+      "labelSingular": "Observance",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title (English)",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "title_es",
+          "label": "Title (Spanish; blank = English title)",
+          "type": "string"
+        },
+        {
+          "slug": "start",
+          "label": "Start date (Central time)",
+          "type": "datetime",
+          "required": true
+        },
+        {
+          "slug": "end",
+          "label": "End date (Central time). Leaves the page after this time",
+          "type": "datetime",
+          "required": true
+        },
+        {
+          "slug": "description_en",
+          "label": "Description (English)",
+          "type": "text"
+        },
+        {
+          "slug": "description_es",
+          "label": "Description (Spanish)",
+          "type": "text"
+        },
+        {
+          "slug": "info_url",
+          "label": "More information link (https)",
+          "type": "url"
+        }
+      ]
+    },
+    {
+      "slug": "certifications",
+      "label": "Certifications",
+      "labelSingular": "Certification",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "person",
+          "label": "Name, as on the plaque",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "certification",
+          "label": "Certification",
+          "type": "select",
+          "required": true,
+          "validation": {
+            "options": [
+              "NENA ENP",
+              "NENA CMCP",
+              "APCO RPL",
+              "APCO CPE"
+            ]
+          }
+        },
+        {
+          "slug": "agency",
+          "label": "Agency (kept for records; not shown on the page)",
+          "type": "string"
+        },
+        {
+          "slug": "awarded",
+          "label": "Date awarded, as on the plaque, e.g. October 2024 (kept for records; not shown)",
+          "type": "string"
+        }
+      ]
     }
   ],
   "content": {

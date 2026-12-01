@@ -6,7 +6,7 @@ import { getEmDashCollection } from "emdash";
 import pages from "../generated/static-pages.json";
 import site from "../generated/site.json";
 import { entryToMeeting, entryToAudit, injectMeetings } from "../lib/meetings.js";
-import { injectTrainings, injectJobs, injectRfps } from "../lib/listings.js";
+import { injectTrainings, injectJobs, injectRfps, injectAwards } from "../lib/listings.js";
 
 const raw = Astro.params.path ?? "";
 const key = raw === "" ? "/" : `/${raw.replace(/\/+$/, "")}/`;
@@ -36,6 +36,7 @@ const DYNAMIC = {
 	"/training/": { collection: "trainings", inject: (html, entries, lang) => injectTrainings(html, entries, lang) },
 	"/careers/": { collection: "psap_jobs", inject: (html, entries, lang) => injectJobs(html, entries, lang) },
 	"/rfps/": { collection: "rfps", inject: (html, entries, lang, locals) => injectRfps(html, entries, lang, locals) },
+	"/awards/": { collection: "certifications", also: "observances", inject: (html, entries, lang, locals, observances) => injectAwards(html, entries, lang, observances) },
 };
 const dynamic = DYNAMIC[path];
 if (!dynamic) {

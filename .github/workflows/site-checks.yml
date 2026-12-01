@@ -36,3 +36,6 @@ jobs:
 
       - name: Meeting card check-back line
         run: node scripts/check-meeting-cards.mjs
+
+      - name: Awards and Recognition page
+        run: node scripts/check-awards.mjs

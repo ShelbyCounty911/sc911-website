@@ -13,7 +13,8 @@
     "history.html": "/history/",
     "media.html": "/media/",
     "careers.html": "/careers/",
-    "rfps.html": "/rfps/"
+    "rfps.html": "/rfps/",
+    "awards.html": "/awards/"
   },
   "spanishPrefix": "/es"
 }
