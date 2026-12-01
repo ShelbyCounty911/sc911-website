@@ -18,11 +18,11 @@ for (const [file, url] of Object.entries(map.pages)) {
 }
 
 const SECTIONS = ['using-911.html', 'meetings.html', 'training.html', 'awards.html', 'resources.html'];
-// Pages being reviewed on staging only (owner request 2026-12-01): the production build leaves them out, along with
-// every link to them (header menu, Resources card) and every <section data-staging-only> (the home page band), so
-// shelbycounty911.org shows none of it. To publish: remove the page from this list and the data-staging-only
-// attributes from site/pages.
-const STAGING_ONLY = ['awards.html'];
+// Pages being reviewed on staging only: the production build leaves them out, along with every link to them (header
+// menu, Resources cards) and every <section data-staging-only>, so shelbycounty911.org shows none of it. To publish:
+// remove the page from this list and the data-staging-only attributes from site/pages. Empty since the Awards and
+// Recognition page was published (2026-12-01).
+const STAGING_ONLY = [];
 const SITE_NAME = 'Shelby County, TN Emergency Communications District';
 const FEED_FOR = {
   'meetings.html': ['/meetings/feed.xml', 'Meetings'],
