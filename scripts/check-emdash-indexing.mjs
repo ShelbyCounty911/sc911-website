@@ -57,6 +57,9 @@ const LABEL = / · (?:Review site|Sitio de revisión)</;
   check(b.robots && !/Disallow:\s*\/\s*$/m.test(b.robots), `${label}: robots.txt must not disallow the whole site`);
   check(b.robots?.includes('Sitemap: https://shelbycounty911.org/sitemap.xml'), `${label}: robots.txt must name the sitemap`);
   check(b.headers && !/X-Robots-Tag/i.test(b.headers), `${label}: _headers must not send X-Robots-Tag`);
+  // Staging-only pages (STAGING_ONLY in cms/scripts/build-static.mjs): not built, not linked, not in the sitemap.
+  for (const key of ['/awards/', '/es/awards/']) check(!(key in b.pages), `${label}: staging-only page ${key} was built`);
+  for (const [key, p] of Object.entries(b.pages)) check(!/href="\/(?:es\/)?awards\/"/.test(p.html), `${label}: ${key} links to the staging-only awards page`);
 }
 
 // Test site (last, so the working tree ends in this state)
@@ -71,6 +74,7 @@ const LABEL = / · (?:Review site|Sitio de revisión)</;
   check(/Disallow:\s*\/\s*$/m.test(b.robots ?? ''), `${label}: robots.txt must contain "Disallow: /"`);
   check(/X-Robots-Tag:.*noindex/i.test(b.headers ?? ''), `${label}: _headers must send X-Robots-Tag noindex`);
   check(b.sitemap === null, `${label}: there should be no sitemap.xml`);
+  check('/awards/' in b.pages && '/es/awards/' in b.pages, `${label}: the awards page should be built for staging`);
 }
 
 if (failures.length) {
