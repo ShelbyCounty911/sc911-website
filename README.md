@@ -13,8 +13,8 @@ Workers route `shelbycounty911.org/*`. WordPress still runs, untouched, as the r
 
 | Site | Address | What it is |
 |---|---|---|
-| Staging (test) site | https://staging.shelbycounty911.org/ (also https://sc911-cms-spike.shelby-county-911-district.workers.dev/) | Worker `sc911-cms-spike`, built from `main`, with its own content. Public pages are open; the admin (`/_emdash/admin`) needs Microsoft sign-in through Cloudflare Access (District staff group, the same as production). Not indexed by search engines. Staff can practice here. |
-| Static review site | https://sc911-website.shelby-county-911-district.workers.dev/index.html | The original approved mockup (`public/`). To be retired (launch decision D4). |
+| Staging (test) site | https://staging.shelbycounty911.org/ (also https://sc911-cms-spike.shelby-county-911-district.workers.dev/) | Worker `sc911-cms-spike`, built from `main`, with its own content. **District staff only:** since 2026-12-01 Cloudflare Access protects the whole site (both addresses), District staff group, the same as production's admin. Not indexed by search engines. Staff can practice here. |
+| Static review site | (offline) | Worker `sc911-website`, the original approved mockup (`public/`). Retired 2026-12-01 (launch decision D4): its workers.dev and preview addresses are off (`wrangler.jsonc`). The Worker still builds on every PR because `Workers Builds: sc911-website` is a required check; delete it only after removing that check from branch protection. |
 | Production | https://shelbycounty911.org/ | Worker `sc911-cms`, built from `main`, with its own content. The admin (`/_emdash/admin`) needs Microsoft sign-in through Cloudflare Access (District staff group). Its own `workers.dev` address is behind Access and `noindex`. |
 
 ## Repository layout
