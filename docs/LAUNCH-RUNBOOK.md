@@ -70,7 +70,7 @@ place (see "After launch").
 | 5 | Production Worker, D1, R2 and the Access app created; Admin signed in first | Owner (dashboard) | Done 2026-11-24. Build token replaced 2026-11-30 (the old one belonged to a departed user) |
 | 6 | Content entered on production: upcoming meetings, 9-1-1 center jobs, any trainings/RFPs; checked against the official calendar | Clerk + Owner | Done: owner confirmed up to date 2026-11-25. 2026 records imported; Nov 23 recording added |
 | 7 | RFPs page: real content, and the RFP card design approved | Owner | Done 2026-11-25: no open RFPs (the District posts few); card design reviewed with a test RFP, since deleted (2026-11-30) |
-| 8 | Spanish review of all pages, including the new collection wording | Owner | **Open after launch:** Bruno reviewing; fixes go in as normal edits |
+| 8 | Spanish review of all pages, including the new collection wording | Owner | Done 2026-12-01: Bruno's review; fixes live in #53 |
 | 9 | Accessibility (WCAG 2.1 AA) and responsive checks, EN and ES, public pages and the admin screens clerks use | Dev + Owner | Done 2026-11-25 (#45, `docs/ACCESSIBILITY-CHECK.md`). Open content items: radio spot transcripts, Vimeo captions, Media page note |
 | 10 | Clerks have signed in, been promoted to Editor, and received the one-page how-to | Owner | **Open after launch:** until then only the owner can publish. Staff guide is current (RFP listing period, Add recording page) |
 | 11 | Owner sign-off, with name and date recorded below | Owner | Given 2026-11-30 (below) |
