@@ -5,16 +5,17 @@ The new public website for the Shelby County, TN Emergency Communications Distri
 as a Cloudflare Worker. Staff edit meetings, jobs, trainings, RFPs and audits in the EmDash admin; everything else is
 approved page content in this repository.
 
-**Status:** not live yet. `shelbycounty911.org` is still WordPress. The launch plan is in PR #25
-(`docs/LAUNCH-RUNBOOK.md` once merged).
+**Status:** live since 2026-11-30. `shelbycounty911.org` is served by the production Worker `sc911-cms` through the
+Workers route `shelbycounty911.org/*`. WordPress still runs, untouched, as the rollback target until it is retired
+(see [`docs/LAUNCH-RUNBOOK.md`](docs/LAUNCH-RUNBOOK.md), "After launch").
 
 ## Sites
 
 | Site | Address | What it is |
 |---|---|---|
 | Staging (test) site | https://staging.shelbycounty911.org/ (also https://sc911-cms-spike.shelby-county-911-district.workers.dev/) | Worker `sc911-cms-spike`, built from `main`, with its own content. Public pages are open; the admin (`/_emdash/admin`) needs Microsoft sign-in through Cloudflare Access (District staff group, the same as production). Not indexed by search engines. Staff can practice here. |
-| Static review site | https://sc911-website.shelby-county-911-district.workers.dev/index.html | The original approved mockup (`public/`). Retired after launch. |
-| Production | https://shelbycounty911.org/ | Planned: a separate Worker `sc911-cms`, switched on with a Workers route (see the runbook). |
+| Static review site | https://sc911-website.shelby-county-911-district.workers.dev/index.html | The original approved mockup (`public/`). To be retired (launch decision D4). |
+| Production | https://shelbycounty911.org/ | Worker `sc911-cms`, built from `main`, with its own content. The admin (`/_emdash/admin`) needs Microsoft sign-in through Cloudflare Access (District staff group). Its own `workers.dev` address is behind Access and `noindex`. |
 
 ## Repository layout
 
@@ -37,8 +38,10 @@ approved page content in this repository.
   2. Make the change, then run the checks below.
   3. Open a PR. Required checks: `validate-site` and `Workers Builds: sc911-website`. `main` is protected, and branches
      must be up to date with `main` before merging. Merge with **squash**.
-  4. Merging to `main` deploys automatically through Cloudflare Workers Builds: the test site (`sc911-cms-spike`, root
-     `cms/`) and the static review site (`sc911-website`). A deploy takes about 2 minutes and never changes content.
+  4. Merging to `main` deploys automatically through Cloudflare Workers Builds: production (`sc911-cms`) and staging
+     (`sc911-cms-spike`), both from root `cms/`, and the static review site (`sc911-website`). A deploy takes about 2
+     minutes and never changes content. **A merge goes live on shelbycounty911.org**: staging and production deploy from
+     the same merge at the same time, so check risky changes locally (`npm run dev` in `cms/`) before merging.
 
 ## Editing pages, header, footer and styles
 
@@ -61,7 +64,9 @@ Worker `sc911-cms` sets the build variable `CLOUDFLARE_ENV=production`. That sel
 | Footer | "· Review site" label | no label |
 
 `scripts/check-emdash-indexing.mjs` builds both and fails if either is wrong. The `shelbycounty911.org/*` route is not in
-`wrangler.jsonc`; it is added by hand at cutover (launch runbook).
+`wrangler.jsonc`; it was added by hand in the dashboard at cutover (2026-11-30), and deploys leave it in place (checked
+after the first deploys). The staging name `staging.shelbycounty911.org` is a custom domain on `sc911-cms-spike`, also
+added in the dashboard.
 
 The EmDash site reads the same `site/` files at build time (`cms/scripts/build-static.mjs`), serves them at short URLs
 (`/meetings/`, Spanish under `/es/`, mapped in `cms/redirects/url-map.json`), and fills in the collection-driven parts at
@@ -94,7 +99,9 @@ stopping the dev server can leave `workerd` processes that lock that folder; end
 - **Uploaded files** are public at `/files/<key>`; Access protects everything under `/_emdash`.
 - **RSS feeds:** `/feed/`, `/meetings/feed.xml`, `/training/feed.xml`, `/careers/feed.xml`, `/rfps/feed.xml`.
 - **Roles:** new sign-ins are Contributors (drafts only). Clerks are Editors. Admins manage users and content types.
-- **Secrets** (`EMDASH_ENCRYPTION_KEY`, `CF_ACCESS_AUDIENCE`) are Worker secrets, never in the repository. `.env.*` and
+- **Meeting recordings:** staff add them at `/tools/add-recording/` (Dropbox link → Cloudflare Stream with captions);
+  see [`docs/ADD-RECORDING.md`](docs/ADD-RECORDING.md).
+- **Secrets** (`EMDASH_ENCRYPTION_KEY`, `CF_ACCESS_AUDIENCE`, and on production `STREAM_API_TOKEN`) are Worker secrets, never in the repository. `.env.*` and
   `.dev.vars` are git-ignored or must stay uncommitted.
 
 ## Rules
@@ -103,7 +110,8 @@ stopping the dev server can leave `workerd` processes that lock that folder; end
 - **Approved decisions** are recorded in [`docs/design/DECISIONS.md`](docs/design/DECISIONS.md); change them only with the
   project owner's approval, and record the change there. District naming follows
   [`docs/DISTRICT-NAMING.md`](docs/DISTRICT-NAMING.md): "Shelby County, TN Emergency Communications District".
-- **No production DNS or route changes** without the project owner. The cutover is a Workers route, done during launch.
+- **No production DNS or route changes** without the project owner. The live site depends on the Workers route
+  `shelbycounty911.org/*`; deleting it rolls the site back to WordPress (runbook, "Rollback").
 - **Keep the test site non-indexed** (`noindex`); only the production build is indexable (see above).
 - **Never commit** WordPress backups, SQL dumps, credentials, tokens or restricted records. This repository is public.
 - **Accessibility:** WCAG 2.1 AA for pages; uploaded PDFs should be tagged.
@@ -113,7 +121,9 @@ stopping the dev server can leave `workerd` processes that lock that folder; end
 | Doc | What it covers |
 |---|---|
 | [`docs/EMDASH-SPIKE.md`](docs/EMDASH-SPIKE.md) | How the EmDash site is built, roles, collections, records, feeds, deploys |
-| `docs/LAUNCH-RUNBOOK.md` (PR #25) | Launch decisions, gates, cutover, smoke test, rollback |
+| [`docs/LAUNCH-RUNBOOK.md`](docs/LAUNCH-RUNBOOK.md) | Launch decisions, gates, cutover, smoke test, rollback, sign-off, and retiring WordPress |
+| [`docs/ADD-RECORDING.md`](docs/ADD-RECORDING.md) | The staff page that adds meeting recordings from Dropbox to Stream |
+| [`docs/ACCESSIBILITY-CHECK.md`](docs/ACCESSIBILITY-CHECK.md) | The WCAG 2.1 AA check done before launch, and open content items |
 | [`docs/design/DECISIONS.md`](docs/design/DECISIONS.md) | Owner-approved design and content decisions |
 | [`docs/DISTRICT-NAMING.md`](docs/DISTRICT-NAMING.md) | The District's formal name and where it is used |
 | `docs/design/*-MOCKUP.md` | Design history of individual pages |
