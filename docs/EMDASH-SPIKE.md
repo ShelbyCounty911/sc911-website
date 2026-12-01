@@ -1,7 +1,12 @@
 # EmDash spike (November 19, 2026)
 
 Branch `spike/emdash`. The EmDash site is in `cms/` (EmDash 1.5.0, Astro 7, Cloudflare template). It is deployed
-as a separate test Worker, `sc911-cms-spike` (workers.dev only). Since 2026-11-20 its public pages are open; Cloudflare Access protects only `/_emdash`. The review Worker is unchanged.
+as a separate test Worker, `sc911-cms-spike`. Since 2026-11-20 its public pages are open; Cloudflare Access protects only `/_emdash`. The review Worker is unchanged.
+
+> **Update 2026-12-01:** the spike became the site. Production (`sc911-cms`) went live on `shelbycounty911.org` on
+> 2026-11-30 (`docs/LAUNCH-RUNBOOK.md`). `sc911-cms-spike` is now the staging site at `https://staging.shelbycounty911.org/`
+> (its workers.dev address still works); its Access app allows the District staff group, as production does. This file
+> is kept as the build notes; where it says "test site" it means staging.
 
 This spike evaluates replacing the static site and the Lists + Power Automate publishing design
 (`CONTENT-PUBLISHING-DESIGN.md`, PR #27/#28) with EmDash. **Owner approved the move on 2026-11-20**; `design/DECISIONS.md`
@@ -49,7 +54,7 @@ than a year old are hidden. The admin edit forms open with every field editable.
   meetings show "Minutes pending approval" until minutes are uploaded; Executive Committee meetings show no status (their
   minutes are not posted here). The 2026 records were moved out of the fixed archive on 2026-11-20 with
   `cms/scripts/import-2026-records.browser.js` (times from the WordPress event calendar; minutes PDFs copied into EmDash
-  media). **Run it once on the production site before launch** (Admin, browser console); it skips entries that exist.
+  media). Run once on production before launch (done, launch gate 6); it skips entries that exist.
 - **Audits** (`audits` collection: fiscal year + PDF). An audit entry shows in that fiscal year's section, replacing the
   archive's "Not yet posted" block, or creates the year's section. FY2026 is entered as not yet posted.
 
@@ -151,7 +156,7 @@ The `sc911-cms-spike` Worker is connected to this repository with Workers Builds
 | Deploy command | `npx wrangler deploy` |
 | Preview builds | Off (preview URLs would bypass Access) |
 | Build variable | `NODE_VERSION=24` (Astro 7 needs Node 22.23 or newer) |
-| API token | Existing "Workers Builds - 2026-09-10" token |
+| API token | Existing "Workers Builds - 2026-09-10" token. Production `sc911-cms` builds the same way (plus the build variable `CLOUDFLARE_ENV=production`) with the "Workers Builds - 2026-11-30" token, because a token tied to a departed user makes every build fail |
 
 `EMDASH_ENCRYPTION_KEY` and `CF_ACCESS_AUDIENCE` are Worker secrets, not build variables; deploys keep them. The D1 database
 ID is committed in `cms/wrangler.jsonc`. Content lives in D1 and R2, so a deploy never changes content, and a new collection
