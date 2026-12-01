@@ -1,6 +1,6 @@
 # Launch runbook: shelbycounty911.org cutover to EmDash
 
-**Status:** **live since 2026-11-30, about 4:40 pm CT.** The route `shelbycounty911.org/*` → `sc911-cms` was added that afternoon and the smoke test passed. The owner launched with gates 8 and 10 still open; they are finished after launch (see Gates).
+**Status:** **live since 2026-11-30, about 4:40 pm CT.** The route `shelbycounty911.org/*` → `sc911-cms` was added that afternoon and the smoke test passed. The owner launched with gates 8 and 10 still open. Gate 8 (Spanish review) was finished on 2026-12-01; gate 10 (clerks promoted to Editor) is still open.
 
 This runbook moves `https://shelbycounty911.org/` from WordPress to the EmDash site in `cms/`. The owner approved the move
 to EmDash on 2026-11-20 (`docs/design/DECISIONS.md`). The cutover itself still needs the owner's sign-off at the end.
