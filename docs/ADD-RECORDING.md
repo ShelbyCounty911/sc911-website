@@ -1,6 +1,6 @@
 # Add a meeting recording (staff page)
 
-Staff page: **`/tools/add-recording/`** (shelbycounty911.org after launch; until then the production Worker's workers.dev address).
+Staff page: **`/tools/add-recording/`** on shelbycounty911.org.
 
 Paste the Dropbox link to a meeting video. The site then:
 
