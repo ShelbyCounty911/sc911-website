@@ -59,7 +59,10 @@ const LABEL = / · (?:Review site|Sitio de revisión)</;
   check(b.headers && !/X-Robots-Tag/i.test(b.headers), `${label}: _headers must not send X-Robots-Tag`);
   // Staging-only pages (STAGING_ONLY in cms/scripts/build-static.mjs): not built, not linked, not in the sitemap.
   for (const key of ['/awards/', '/es/awards/']) check(!(key in b.pages), `${label}: staging-only page ${key} was built`);
-  for (const [key, p] of Object.entries(b.pages)) check(!/href="\/(?:es\/)?awards\/"/.test(p.html), `${label}: ${key} links to the staging-only awards page`);
+  for (const [key, p] of Object.entries(b.pages)) {
+    check(!/href="\/(?:es\/)?awards\/[#"]/.test(p.html), `${label}: ${key} links to the staging-only awards page`);
+    check(!p.html.includes('data-staging-only'), `${label}: ${key} still has a staging-only section`);
+  }
 }
 
 // Test site (last, so the working tree ends in this state)
@@ -75,6 +78,8 @@ const LABEL = / · (?:Review site|Sitio de revisión)</;
   check(/X-Robots-Tag:.*noindex/i.test(b.headers ?? ''), `${label}: _headers must send X-Robots-Tag noindex`);
   check(b.sitemap === null, `${label}: there should be no sitemap.xml`);
   check('/awards/' in b.pages && '/es/awards/' in b.pages, `${label}: the awards page should be built for staging`);
+  check(b.pages['/']?.html.includes('href="/awards/"') && b.pages['/es/']?.html.includes('href="/es/awards/"'), `${label}: the header menu should link to the awards page`);
+  check(b.pages['/']?.html.includes('data-staging-only') && b.pages['/']?.html.includes('href="/awards/#certifications"'), `${label}: the home page should have the awards band`);
 }
 
 if (failures.length) {
