@@ -35,7 +35,7 @@ export function guessFromFilename(filename) {
   const m = name.match(/(20\d{2})[-_. ]?(\d{2})[-_. ]?(\d{2})/);
   const date = m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 ? `${m[1]}-${m[2]}-${m[3]}` : null;
   const words = name.toLowerCase().replace(/[^a-z]+/g, ' ');
-  const body = /\bexec(utive)?\b/.test(words) ? 'Executive Committee' : /\bboard\b/.test(words) ? 'Board of Directors' : null;
+  const body = /\bexec(utive)?\b/.test(words) ? 'Executive Committee' : /\bbuilding\b/.test(words) ? 'Building Committee' : /\bboard\b/.test(words) ? 'Board of Directors' : null;
   return { date, body };
 }
 
