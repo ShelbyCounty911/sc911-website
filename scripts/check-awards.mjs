@@ -4,7 +4,7 @@
  * certification, sort by last name (ignoring a quoted nickname, rank and suffix), and skip blanks and
  * duplicates; past observances drop off. Usage: node scripts/check-awards.mjs   (exit 1 on any failure)
  */
-import { groupCertifications, nameSortKey, upcomingTrainings, CERTIFICATIONS } from '../cms/src/lib/listings.js';
+import { groupCertifications, nameSortKey, upcomingTrainings, eventDates, CERTIFICATIONS } from '../cms/src/lib/listings.js';
 
 const failures = [];
 const eq = (label, got, want) => {
@@ -41,6 +41,13 @@ const up = upcomingTrainings([
   obs('9-1-1 Day', '2027-09-09T00:00:00.000Z', '2027-09-09T23:59:00.000Z'),
 ], now).map((o) => o.e.data.title);
 eq('observances: current and future kept, past dropped, soonest first', up, ['NPSTW', '9-1-1 Day']);
+
+// Event date tile and date line (training cards and observances).
+const tile = (d) => [d.ts.month, d.tileDay, String(d.ts.year), d.dateLine];
+eq('same month', tile(eventDates('2027-07-25T13:00:00.000Z', '2027-07-28T22:00:00.000Z', 'en')), ['JUL', '25–28', '2027', 'July 25–28, 2027']);
+eq('into the next month', tile(eventDates('2027-06-26T13:00:00.000Z', '2027-07-01T22:00:00.000Z', 'en')), ['JUN–JUL', '26–1', '2027', 'June 26 – July 1, 2027']);
+eq('into the next month (es)', tile(eventDates('2027-06-26T13:00:00.000Z', '2027-07-01T22:00:00.000Z', 'es')), ['JUN–JUL', '26–1', '2027', '26 de junio – 1 de julio de 2027']);
+eq('into the next year', tile(eventDates('2027-12-30T14:00:00.000Z', '2028-01-02T22:00:00.000Z', 'en')), ['DEC–JAN', '30–2', '2027–2028', 'December 30, 2027 – January 2, 2028']);
 
 if (failures.length) {
   console.error(`Awards check: ${failures.length} failure(s)`);

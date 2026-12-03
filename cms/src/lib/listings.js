@@ -125,11 +125,11 @@ export function upcomingTrainings(entries, now = new Date()) {
 }
 
 /** Date line, date tile and schedule text for an event that runs from start to end (UTC ISO strings). */
-function eventDates(start, end, lang) {
+export function eventDates(start, end, lang) {
   const sameDay = chicagoDayKey(start) === chicagoDayKey(end);
   const s = chicagoParts(start);
   const en = chicagoParts(end);
-  const ts = tileParts(start, lang);
+  let ts = tileParts(start, lang);
   let dateLine, tileDay, scheduleDate;
   if (sameDay) {
     dateLine = formatDate(start, lang);
@@ -141,9 +141,17 @@ function eventDates(start, end, lang) {
     tileDay = `${s.day}–${en.day}`;
     scheduleDate = `${formatDate(start, lang)} – ${formatDate(end, lang)}`;
   } else {
-    dateLine = `${formatDate(start, lang)} – ${formatDate(end, lang)}`;
-    tileDay = String(s.day);
-    scheduleDate = dateLine;
+    // Runs into another month (or year): the tile shows both months and days, e.g. JUN–JUL / 26–1 / 2027.
+    const te = tileParts(end, lang);
+    ts = { month: `${ts.month}–${te.month}`, day: ts.day, year: s.year === en.year ? s.year : `${s.year}–${en.year}` };
+    tileDay = `${s.day}–${en.day}`;
+    scheduleDate = `${formatDate(start, lang)} – ${formatDate(end, lang)}`;
+    if (s.year === en.year) {
+      const [ms, me] = [T[lang].months[s.month - 1], T[lang].months[en.month - 1]];
+      dateLine = lang === 'es' ? `${s.day} de ${ms} – ${en.day} de ${me} de ${s.year}` : `${ms} ${s.day} – ${me} ${en.day}, ${s.year}`;
+    } else {
+      dateLine = scheduleDate;
+    }
   }
   return { sameDay, ts, dateLine, tileDay, scheduleDate };
 }
