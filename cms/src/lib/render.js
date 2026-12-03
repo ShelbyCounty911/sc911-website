@@ -119,10 +119,10 @@ export function renderRecord(m, lang) {
   const t = T[lang];
   const minutes = m.files.find((f) => f.role === 'minutes');
   const materials = m.status === 'Canceled' ? [] : m.files.filter((f) => f.role === 'materials');
-  // Executive Committee minutes are not posted in this collection, so only Board meetings show "pending".
+  // Committee minutes (Executive, Building) are not posted in this collection, so only Board meetings show "pending".
   const status = m.status === 'Canceled' ? t.recordStatus.canceled
     : minutes ? t.recordStatus.approved
-    : m.body === 'Executive Committee' ? ''
+    : m.body !== 'Board of Directors' ? ''
     : t.recordStatus.pending;
   const links = [
     minutes ? `<a href="${esc(minutes.url)}">${esc(t.minutesLink)}</a>` : '',

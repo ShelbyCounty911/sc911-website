@@ -34,7 +34,8 @@
           "validation": {
             "options": [
               "Board of Directors",
-              "Executive Committee"
+              "Executive Committee",
+              "Building Committee"
             ]
           }
         },

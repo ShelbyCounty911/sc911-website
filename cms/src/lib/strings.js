@@ -4,6 +4,7 @@
 export const BODIES = {
   'Board of Directors': { en: 'Board of Directors', es: 'Junta Directiva' },
   'Executive Committee': { en: 'Executive Committee', es: 'Comité Ejecutivo' },
+  'Building Committee': { en: 'Building Committee', es: 'Comité de Edificios' },
 };
 
 export const STATUSES = ['Scheduled', 'Rescheduled', 'Canceled'];

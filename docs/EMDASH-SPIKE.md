@@ -51,7 +51,7 @@ than a year old are hidden. The admin edit forms open with every field editable.
 - **2006–2025** stay as approved page content (`site/pages/(es-)past-meetings.html`) with PDFs in `/documents/`.
   Changing them takes a code change.
 - **2026 on** come from EmDash. A meeting moves from Meetings to Records when its end time passes, under its year. Board
-  meetings show "Minutes pending approval" until minutes are uploaded; Executive Committee meetings show no status (their
+  meetings show "Minutes pending approval" until minutes are uploaded; Executive and Building Committee meetings show no status (their
   minutes are not posted here). The 2026 records were moved out of the fixed archive on 2026-11-20 with
   `cms/scripts/import-2026-records.browser.js` (times from the WordPress event calendar; minutes PDFs copied into EmDash
   media). Run once on production before launch (done, launch gate 6); it skips entries that exist.

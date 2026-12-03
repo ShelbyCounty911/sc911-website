@@ -31,6 +31,7 @@ eq(guessFromFilename('2026-11-23-26-Executive-Committee-Meeting.mp4'), { date: '
 eq(guessFromFilename('2026-12-03 Board Meeting.mp4'), { date: '2026-12-03', body: 'Board of Directors' }, 'board name');
 eq(guessFromFilename('20270204_board.mp4'), { date: '2027-02-04', body: 'Board of Directors' }, 'compact date');
 eq(guessFromFilename('Exec Comm 2026-13-40.mp4'), { date: null, body: 'Executive Committee' }, 'impossible date ignored');
+eq(guessFromFilename('2026-12-16 Building Committee Meeting.mp4'), { date: '2026-12-16', body: 'Building Committee' }, 'building committee name');
 eq(guessFromFilename('meeting.mp4'), { date: null, body: null }, 'no clues');
 
 const m = (id, start, body, extra = {}) => ({ id, status: 'published', data: { start, body, ...extra } });
