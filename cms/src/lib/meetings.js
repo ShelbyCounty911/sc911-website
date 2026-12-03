@@ -41,6 +41,7 @@ export function entryToMeeting(entry, locals) {
   return {
     itemId: entry.id,
     body: d.body,
+    special: Boolean(d.special_called),
     status: d.meeting_status,
     start: centralWallToUtc(d.start),
     end: centralWallToUtc(d.end),

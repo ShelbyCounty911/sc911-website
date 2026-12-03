@@ -2,7 +2,7 @@
 // Items come from the same published EmDash entries as the pages. Links are absolute, built from the
 // request origin, so the feeds work on the test site and on shelbycounty911.org.
 import { getEmDashCollection } from 'emdash';
-import { BODIES } from './strings.js';
+import { bodyLabel } from './render.js';
 import { esc, escLines, formatDate, formatTimeRange, chicagoParts } from './format.js';
 import { entryToMeeting } from './meetings.js';
 import { upcomingTrainings, currentJobs, sortRfps, fileUrl, formatShortDate } from './listings.js';
@@ -24,7 +24,7 @@ function meetingItems(entries, locals, origin, now = Date.now()) {
     .map((e) => ({ e, m: entryToMeeting(e, locals) }))
     .filter(({ m }) => m.start && m.end && Date.parse(m.end) > now - RECENT_MS)
     .map(({ e, m }) => {
-      const body = BODIES[m.body]?.en ?? m.body;
+      const body = bodyLabel(m, 'en');
       const status = m.status === 'Canceled' ? ' (canceled)' : m.status === 'Rescheduled' ? ' (rescheduled)' : '';
       const upcoming = Date.parse(m.end) > now;
       const where = m.locationName || 'District office';

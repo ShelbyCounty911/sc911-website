@@ -7,6 +7,9 @@ export const BODIES = {
   'Building Committee': { en: 'Building Committee', es: 'Comité de Edificios' },
 };
 
+// Shown after the body name for a special called meeting, e.g. "Board of Directors (Special Called)".
+export const SPECIAL_CALLED = { en: 'Special Called', es: 'Sesión extraordinaria' };
+
 export const STATUSES = ['Scheduled', 'Rescheduled', 'Canceled'];
 
 export const T = {
