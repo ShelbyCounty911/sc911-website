@@ -1,4 +1,4 @@
-import { BODIES, T } from './strings.js';
+import { BODIES, SPECIAL_CALLED, T } from './strings.js';
 import { esc, escLines, formatDate, formatTimeRange, tileParts, chicagoYear, chicagoDayKey } from './format.js';
 
 // A meeting as rendered: plain object built from a D1 row by rowToMeeting().
@@ -32,8 +32,9 @@ export function partition(meetings, now = new Date()) {
   return { upcoming, past };
 }
 
-function bodyLabel(m, lang) {
-  return BODIES[m.body]?.[lang] ?? m.body;
+export function bodyLabel(m, lang) {
+  const name = BODIES[m.body]?.[lang] ?? m.body;
+  return m.special ? `${name} (${SPECIAL_CALLED[lang]})` : name;
 }
 
 function note(m, lang) {

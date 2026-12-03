@@ -31,6 +31,11 @@ for (const [label, extra, want] of cases) {
     if (got !== want) failures.push(`${label} (${lang}): check-back line ${got ? 'shown' : 'hidden'}, want ${want ? 'shown' : 'hidden'}`);
   }
 }
+// Special called meetings: the body name is followed by "(Special Called)" in the card title.
+for (const [lang, want] of [['en', '<h2>Board of Directors (Special Called)</h2>'], ['es', '<h2>Junta Directiva (Sesión extraordinaria)</h2>']]) {
+  if (!renderCard({ ...base, special: true }, lang).includes(want)) failures.push(`special called (${lang}): title should be ${want}`);
+}
+if (renderCard(base, 'en').includes('Special Called')) failures.push('regular meeting: title should not say Special Called');
 if (failures.length) {
   console.error(`Meeting card check: ${failures.length} failure(s)`);
   for (const f of failures) console.error(`  FAIL ${f}`);

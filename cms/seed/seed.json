@@ -40,6 +40,11 @@
           }
         },
         {
+          "slug": "special_called",
+          "label": "Special called meeting (adds \"(Special Called)\" after the name)",
+          "type": "boolean"
+        },
+        {
           "slug": "start",
           "label": "Start (Central time)",
           "type": "datetime",
