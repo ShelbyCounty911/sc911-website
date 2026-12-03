@@ -4,7 +4,7 @@
  * certification, sort by last name (ignoring a quoted nickname, rank and suffix), and skip blanks and
  * duplicates; past observances drop off. Usage: node scripts/check-awards.mjs   (exit 1 on any failure)
  */
-import { groupCertifications, nameSortKey, upcomingTrainings, eventDates, CERTIFICATIONS } from '../cms/src/lib/listings.js';
+import { groupCertifications, nameSortKey, upcomingTrainings, eventDates, trainingCard, CERTIFICATIONS } from '../cms/src/lib/listings.js';
 
 const failures = [];
 const eq = (label, got, want) => {
@@ -49,6 +49,19 @@ eq('same month', tile(eventDates('2027-07-25T13:00:00.000Z', '2027-07-28T22:00:0
 eq('into the next month', tile(eventDates('2027-06-26T13:00:00.000Z', '2027-07-01T22:00:00.000Z', 'en')), ['JUN|–|JUL', '26|–|1', '2027', 'June 26 – July 1, 2027']);
 eq('into the next month (es)', tile(eventDates('2027-06-26T13:00:00.000Z', '2027-07-01T22:00:00.000Z', 'es')), ['JUN|–|JUL', '26|–|1', '2027', '26 de junio – 1 de julio de 2027']);
 eq('into the next year', tile(eventDates('2027-12-30T14:00:00.000Z', '2028-01-02T22:00:00.000Z', 'en')), ['DEC|–|JAN', '30|–|2', '2027|–|2028', 'December 30, 2027 – January 2, 2028']);
+
+// Training cards: conferences have no Schedule row (their dates are already in the tile and date line);
+// classes keep it, with the time.
+const card = (kind, location) => trainingCard({
+  e: { data: { title: 'T', kind, training_status: 'Scheduled', location } },
+  start: '2027-07-25T13:00:00.000Z', end: '2027-07-28T22:00:00.000Z',
+}, 'en');
+const confCard = card('Conference', 'Anaheim, CA');
+eq('conference: no Schedule row', confCard.includes('<h4>Schedule</h4>'), false);
+eq('conference: Location kept', confCard.includes('<h4>Location</h4>'), true);
+eq('conference without location: no empty info row', card('Conference', '').includes('training-event-info'), false);
+const classCard = card('Training class', 'District office');
+eq('class: Schedule row with time', classCard.includes('<h4>Schedule</h4>') && classCard.includes('training-meta'), true);
 
 if (failures.length) {
   console.error(`Awards check: ${failures.length} failure(s)`);
