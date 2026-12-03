@@ -124,6 +124,9 @@ export function upcomingTrainings(entries, now = new Date()) {
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
 }
 
+// Dash between the two dates in the date tile: thin spaces keep the large numbers from touching it ("26 – 1").
+const TILE_DASH = ' – ';
+
 /** Date line, date tile and schedule text for an event that runs from start to end (UTC ISO strings). */
 export function eventDates(start, end, lang) {
   const sameDay = chicagoDayKey(start) === chicagoDayKey(end);
@@ -138,13 +141,13 @@ export function eventDates(start, end, lang) {
   } else if (s.year === en.year && s.month === en.month) {
     const month = T[lang].months[s.month - 1];
     dateLine = lang === 'es' ? `${s.day}–${en.day} de ${month} de ${s.year}` : `${month} ${s.day}–${en.day}, ${s.year}`;
-    tileDay = `${s.day}–${en.day}`;
+    tileDay = `${s.day}${TILE_DASH}${en.day}`;
     scheduleDate = `${formatDate(start, lang)} – ${formatDate(end, lang)}`;
   } else {
     // Runs into another month (or year): the tile shows both months and days, e.g. JUN–JUL / 26–1 / 2027.
     const te = tileParts(end, lang);
-    ts = { month: `${ts.month}–${te.month}`, day: ts.day, year: s.year === en.year ? s.year : `${s.year}–${en.year}` };
-    tileDay = `${s.day}–${en.day}`;
+    ts = { month: `${ts.month}${TILE_DASH}${te.month}`, day: ts.day, year: s.year === en.year ? s.year : `${s.year}${TILE_DASH}${en.year}` };
+    tileDay = `${s.day}${TILE_DASH}${en.day}`;
     scheduleDate = `${formatDate(start, lang)} – ${formatDate(end, lang)}`;
     if (s.year === en.year) {
       const [ms, me] = [T[lang].months[s.month - 1], T[lang].months[en.month - 1]];
