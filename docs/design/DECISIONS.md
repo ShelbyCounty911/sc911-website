@@ -20,7 +20,7 @@ Living record for interactive design refinement. Status values: **approved**, **
 | Meetings = upcoming only | Past meetings/minutes under Resources |
 | Meeting cards: one "Meeting materials" section, no separate Agenda | Approved 2026-11-23 (owner request): the agenda arrives with the meeting materials, so it is uploaded as the first material (Spanish "Materiales de la reunión"). Meeting records link the materials of past meetings |
 | Financial audits = separate page under Resources | |
-| Training = upcoming training/conferences only | |
+| Training = upcoming training/conferences only | Conference cards show dates only, no times, and no Schedule row (owner 2026-12-03): the dates already appear in the date tile and under the title. Training classes keep Schedule, which carries their times. A date tile for an event that runs into another month shows both months, e.g. JUN – JUL / 26 – 1 |
 | Board and staff = separate pages | Staff: names, titles, approved business emails |
 | Careers and RFPs = separate pages | |
 | Header: district seal + wordmark | |

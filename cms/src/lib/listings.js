@@ -159,7 +159,7 @@ export function eventDates(start, end, lang) {
   return { sameDay, ts, dateLine, tileDay, scheduleDate };
 }
 
-function trainingCard({ e, start, end }, lang) {
+export function trainingCard({ e, start, end }, lang) {
   const d = e.data;
   const l = L[lang];
   const conf = d.kind === 'Conference';
@@ -180,11 +180,11 @@ function trainingCard({ e, start, end }, lang) {
   if (d.organizer) html += `<p class="training-organizer">${esc(d.organizer)}</p>`;
   html += `<p class="training-date">${esc(dateLine)}</p></div>`;
   html += `<div class="training-date-tile" aria-hidden="true"><span>${esc(ts.month)}</span><strong>${esc(tileDay)}</strong><small>${ts.year}</small></div></div>`;
-  html += `<div class="training-event-info"><section><h4>${l.schedule}</h4><p>${esc(scheduleDate)}</p>`;
-  if (time) html += `<p class="training-meta">${esc(time)}</p>`;
-  html += `</section>`;
-  if (loc.length) html += `<section><h4>${l.location}</h4><p>${loc.map(esc).join('<br>')}</p></section>`;
-  html += `</div>`;
+  // Conferences have no times, so a Schedule row would only repeat the dates above (owner decision 2026-12-03).
+  const info = [];
+  if (!conf) info.push(`<section><h4>${l.schedule}</h4><p>${esc(scheduleDate)}</p><p class="training-meta">${esc(time)}</p></section>`);
+  if (loc.length) info.push(`<section><h4>${l.location}</h4><p>${loc.map(esc).join('<br>')}</p></section>`);
+  if (info.length) html += `<div class="training-event-info">${info.join('')}</div>`;
   if (canceled) {
     html += `<div class="training-event-foot"><p><strong>${l.canceledNote}</strong></p></div>`;
   } else {
