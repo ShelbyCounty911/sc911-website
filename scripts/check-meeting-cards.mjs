@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Upcoming meeting cards (cms/src/lib/render.js): "Please check back for meeting materials and attendance
- * instructions" shows only while the materials or the online link is still missing, and never on a canceled
- * meeting or one with a public note. Usage: node scripts/check-meeting-cards.mjs   (exit 1 on any failure)
+ * Upcoming meeting cards (cms/src/lib/render.js): the "Please check back for …" line names only what is still
+ * missing (materials, the online link, or both), and never shows on a canceled meeting, one with a public note,
+ * or one with both posted. Usage: node scripts/check-meeting-cards.mjs   (exit 1 on any failure)
  */
 import { renderCard } from '../cms/src/lib/render.js';
 
@@ -13,22 +13,27 @@ const base = {
   onlineUrl: null, onlineDetails: null, materialsUrl: null, recordingUrl: null, noteEn: null, noteEs: null, files: [],
 };
 const pdf = [{ role: 'materials', name: 'agenda.pdf', url: '/files/agenda.pdf' }];
+const CHECK_BACK = {
+  en: { both: 'Please check back for meeting materials and attendance instructions.', materials: 'Please check back for meeting materials.', online: 'Please check back for online attendance instructions.' },
+  es: { both: 'Consulte de nuevo para ver los materiales y las instrucciones de asistencia.', materials: 'Consulte de nuevo para ver los materiales de la reunión.', online: 'Consulte de nuevo para ver las instrucciones para asistir en línea.' },
+};
 const cases = [
-  ['nothing posted', {}, true],
-  ['online link only', { onlineUrl: 'https://teams.example/x' }, true],
-  ['materials folder only', { materialsUrl: 'https://dropbox.example/x' }, true],
-  ['uploaded PDF only', { files: pdf }, true],
-  ['online link and materials folder', { onlineUrl: 'https://teams.example/x', materialsUrl: 'https://dropbox.example/x' }, false],
-  ['online link and uploaded PDF', { onlineUrl: 'https://teams.example/x', files: pdf }, false],
-  ['public note', { noteEn: 'Moved to room B' }, false],
-  ['canceled', { status: 'Canceled' }, false],
+  ['nothing posted', {}, 'both'],
+  ['online link only', { onlineUrl: 'https://teams.example/x' }, 'materials'],
+  ['materials folder only', { materialsUrl: 'https://dropbox.example/x' }, 'online'],
+  ['uploaded PDF only', { files: pdf }, 'online'],
+  ['online link and materials folder', { onlineUrl: 'https://teams.example/x', materialsUrl: 'https://dropbox.example/x' }, null],
+  ['online link and uploaded PDF', { onlineUrl: 'https://teams.example/x', files: pdf }, null],
+  ['public note', { noteEn: 'Moved to room B', noteEs: 'Cambiada a la sala B' }, null],
+  ['canceled', { status: 'Canceled' }, null],
 ];
 
 const failures = [];
 for (const [label, extra, want] of cases) {
   for (const lang of ['en', 'es']) {
-    const got = /Please check back for meeting materials|Consulte de nuevo para ver los materiales/.test(renderCard({ ...base, ...extra }, lang));
-    if (got !== want) failures.push(`${label} (${lang}): check-back line ${got ? 'shown' : 'hidden'}, want ${want ? 'shown' : 'hidden'}`);
+    const html = renderCard({ ...base, ...extra }, lang);
+    const got = Object.keys(CHECK_BACK[lang]).find((k) => html.includes(`<p>${CHECK_BACK[lang][k]}</p>`)) ?? null;
+    if (got !== want) failures.push(`${label} (${lang}): check-back line ${got ?? 'hidden'}, want ${want ?? 'hidden'}`);
   }
 }
 // Special called meetings: the body name is followed by "(Special Called)" in the card title.
@@ -41,4 +46,4 @@ if (failures.length) {
   for (const f of failures) console.error(`  FAIL ${f}`);
   process.exit(1);
 }
-console.log('Meeting card check: the check-back line shows only while materials or the online link are missing');
+console.log('Meeting card check: the check-back line names only what is still missing');

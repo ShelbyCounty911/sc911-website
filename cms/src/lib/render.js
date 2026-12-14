@@ -69,14 +69,15 @@ export function renderCard(m, lang) {
     ...materials.map((f) => `<li>${fileLink(f, fileLabel(f.name), lang)}</li>`),
   ].join('');
 
+  const checkBack = !materialLinks && !m.onlineUrl ? 'both' : !materialLinks ? 'materials' : !m.onlineUrl ? 'online' : null;
   const locationName = m.locationName || t.defaultLocationName;
   const locationAddress = m.locationAddress ?? (m.locationName ? '' : t.defaultLocationAddress);
 
   const bottom = [
     canceled ? `<p><strong>${esc(t.canceledBottom)}</strong></p>` : '',
     note(m, lang) ? `<p>${escLines(note(m, lang))}</p>` : '',
-    // "Check back for materials and attendance instructions" only while one of them is still missing.
-    !canceled && !note(m, lang) && !(materialLinks && m.onlineUrl) ? `<p>${esc(t.defaultBottom)}</p>` : '',
+    // "Please check back for …" names only what is still missing: materials, the online link, or both.
+    !canceled && !note(m, lang) && checkBack ? `<p>${esc(t.checkBack[checkBack])}</p>` : '',
     m.noticePosted ? `<p class="meta">${esc(t.noticePosted(formatDate(m.noticePosted, lang)))}</p>` : '',
   ].join('');
 
