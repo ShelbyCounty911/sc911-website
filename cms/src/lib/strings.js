@@ -39,7 +39,12 @@ export const T = {
     notPosted: 'Not yet posted',
     notPostedPlural: 'Not yet posted',
     pdf: '(PDF)',
-    defaultBottom: 'Please check back for meeting materials and attendance instructions.',
+    // Bottom line while something is still missing: both, materials only, or the online link only.
+    checkBack: {
+      both: 'Please check back for meeting materials and attendance instructions.',
+      materials: 'Please check back for meeting materials.',
+      online: 'Please check back for online attendance instructions.',
+    },
     canceledBottom: 'This meeting has been canceled.',
     noticePosted: (d) => `Notice posted ${d}.`,
     meetingsHeading: 'Meetings',
@@ -84,7 +89,11 @@ export const T = {
     notPosted: 'Aún no publicado',
     notPostedPlural: 'Aún no publicados',
     pdf: '(PDF, inglés)',
-    defaultBottom: 'Consulte de nuevo para ver los materiales y las instrucciones de asistencia.',
+    checkBack: {
+      both: 'Consulte de nuevo para ver los materiales y las instrucciones de asistencia.',
+      materials: 'Consulte de nuevo para ver los materiales de la reunión.',
+      online: 'Consulte de nuevo para ver las instrucciones para asistir en línea.',
+    },
     canceledBottom: 'Esta reunión ha sido cancelada.',
     noticePosted: (d) => `Aviso publicado el ${d}.`,
     meetingsHeading: 'Reuniones',
