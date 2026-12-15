@@ -59,7 +59,8 @@ export function renderCard(m, lang) {
   // The agenda arrives with the other meeting materials, so the card has one "Meeting materials" list.
   const materials = m.files.filter((f) => f.role === 'materials');
 
-  const online = m.onlineUrl && !canceled
+  // A canceled meeting never gets a link, so its card must not promise one.
+  const online = canceled ? `<p>${esc(t.canceledBottom)}</p>` : m.onlineUrl
     ? `<p>${esc(t.onlineReady)}</p><a class="button secondary" href="${esc(m.onlineUrl)}">${esc(t.onlineButton)}</a>`
       + (m.onlineDetails ? `<p class="online-details">${escLines(m.onlineDetails)}</p>` : '')
     : `<p>${esc(t.onlinePending)}</p><span class="awaiting">${esc(t.onlinePendingTag)}</span>`;
