@@ -2,7 +2,7 @@
 /**
  * Upcoming meeting cards (cms/src/lib/render.js): the "Please check back for …" line names only what is still
  * missing (materials, the online link, or both), and never shows on a canceled meeting, one with a public note,
- * or one with both posted. Usage: node scripts/check-meeting-cards.mjs   (exit 1 on any failure)
+ * or one with both posted. A canceled card says so under "Attend online" instead of promising a link. Usage: node scripts/check-meeting-cards.mjs   (exit 1 on any failure)
  */
 import { renderCard } from '../cms/src/lib/render.js';
 
@@ -36,6 +36,19 @@ for (const [label, extra, want] of cases) {
     if (got !== want) failures.push(`${label} (${lang}): check-back line ${got ?? 'hidden'}, want ${want ?? 'hidden'}`);
   }
 }
+// Canceled meetings: no join link or details, and no "link will appear here" promise, with or without a stored link.
+for (const [lang, pending, text] of [
+  ['en', ['will appear here when published', 'Link not yet posted'], 'This meeting has been canceled.'],
+  ['es', ['aparecerán aquí cuando se publiquen', 'Enlace aún no publicado'], 'Esta reunión ha sido cancelada.'],
+]) {
+  for (const onlineUrl of [null, 'https://teams.example/x']) {
+    const html = renderCard({ ...base, status: 'Canceled', onlineUrl, onlineDetails: onlineUrl && 'Passcode: abc' }, lang);
+    const label = `canceled, ${onlineUrl ? 'link stored' : 'no link'} (${lang})`;
+    for (const bad of [...pending, 'teams.example', 'Passcode']) if (html.includes(bad)) failures.push(`${label}: card should not show "${bad}"`);
+    if (!html.includes(`</h3><p>${text}</p></section>`)) failures.push(`${label}: online section should say "${text}"`);
+  }
+  if (!pending.every((p) => renderCard(base, lang).includes(p))) failures.push(`scheduled, no link (${lang}): pending text is missing`);
+}
 // Special called meetings: the body name is followed by "(Special Called)" in the card title.
 for (const [lang, want] of [['en', '<h2>Board of Directors (Special Called)</h2>'], ['es', '<h2>Junta Directiva (Sesión extraordinaria)</h2>']]) {
   if (!renderCard({ ...base, special: true }, lang).includes(want)) failures.push(`special called (${lang}): title should be ${want}`);
@@ -46,4 +59,4 @@ if (failures.length) {
   for (const f of failures) console.error(`  FAIL ${f}`);
   process.exit(1);
 }
-console.log('Meeting card check: the check-back line names only what is still missing');
+console.log('Meeting card check: the check-back line names only what is still missing; canceled cards promise no link');
